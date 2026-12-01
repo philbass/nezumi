@@ -34,6 +34,13 @@
   const codeValide = (c) => /^[A-Z]{4}$/.test(c || "");
   const nouvelId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
+  /** Nom affiché d'un joueur : le prénom saisi pour un humain, sinon le nom de sa souris (texte sûr pour du HTML). */
+  function nomAffiche(heros, pseudo, humain) {
+    const p = humain && pseudo ? String(pseudo).trim() : "";
+    if (p) return p.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    return HEROS[heros] ? HEROS[heros].nom : "Souris";
+  }
+
   // ------------------------------------------------------------------ instantanés
   /** Photo de la partie, envoyée avec chaque événement. */
   function instantane(p) {
@@ -80,7 +87,7 @@
       const j = miroir.joueurs[i];
       Object.assign(j, x);
       j.idx = i;
-      j.nom = HEROS[x.heros] ? HEROS[x.heros].nom : "Souris";
+      j.nom = nomAffiche(x.heros, x.pseudo, x.humain);
       if (x.id !== moiId) j.main = x.main.map(() => null);
     });
     for (const k of ["manche", "premier", "phase", "fromages", "offertsRestants"]) miroir[k] = inst[k];
@@ -332,6 +339,8 @@
       p.joueurs.forEach((j, i) => {
         j.id = this.places[i].id;
         j.pseudo = this.places[i].pseudo;
+        // un joueur humain s'affiche avec son prénom (le moteur, lui, donne le nom de la souris)
+        Object.defineProperty(j, "nom", { value: nomAffiche(j.heros, j.pseudo, j.humain), configurable: true });
         j.absent = this.absent(this.places[i]);
       });
       this.partie = p;
@@ -700,7 +709,7 @@
   };
 
   global.NezumiReseau = {
-    Hote, Invite, transports, ouvrir, enLigne, instantane, appliquer, nouveauCode, codeValide, nouvelId,
+    Hote, Invite, transports, nomAffiche, ouvrir, enLigne, instantane, appliquer, nouveauCode, codeValide, nouvelId,
     ANNULE, MINUTEUR, REACTIONS, PLACES_MAX,
   };
 })(typeof window !== "undefined" ? window : globalThis);
