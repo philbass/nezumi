@@ -25,7 +25,7 @@ PARAMS = {
     "main_depart": 2,       # cartes en main au début
     "main_max": 6,          # on défausse au-delà, en fin de tour
     "manches_max": 60,      # garde-fou : au-delà, partie nulle
-    "grignoter": 3,         # action de base : ce nombre de fromages remet 1 dé dans la réserve (0 = désactivé)
+    "grignoter": 3,         # action de base : ce nombre de fromages remet 1 dé dans le panier (0 = désactivé)
     "grignoter_max": 1,     # au plus ce nombre de fois par tour
 }
 
@@ -34,11 +34,11 @@ FACES = ["fromage", "fromage", "fromage", "carte", "offert", "offert"]
 
 # nom : (coût en fromages, exemplaires dans la pioche)
 CARTES = {
-    "onigiri":    (2, 8),   # remets 1 de tes dés dans la réserve
-    "bento":      (3, 4),   # remets 2 de tes dés dans la réserve
+    "onigiri":    (2, 8),   # remets 1 de tes dés dans le panier
+    "bento":      (3, 4),   # remets 2 de tes dés dans le panier
     "baluchon":   (2, 4),   # donne 1 de tes dés à un adversaire
-    "petard":     (2, 3),   # un adversaire prend 1 dé de la réserve
-    "chat":       (5, 1),   # l'ombre du chat : chaque adversaire prend 1 dé de la réserve
+    "petard":     (2, 3),   # un adversaire prend 1 dé du panier
+    "chat":       (5, 1),   # l'ombre du chat : chaque adversaire prend 1 dé du panier
     "sieste":     (4, 2),   # un adversaire passe son prochain tour
     "lanterne":   (1, 3),   # vole 1 carte au hasard à un adversaire
     "the":        (1, 3),   # pioche 2 cartes
@@ -127,12 +127,12 @@ class Partie:
             self.donner(cible, src)          # le dé repart ; src peut le renvoyer à son tour
             return
         if cible.refus and cible.des <= 4:
-            cible.refus -= 1                   # Taro refuse le dé : il retourne à la réserve
+            cible.refus -= 1                   # Taro refuse le dé : il retourne au panier
             cible.des -= 1
         self.verifier(src)
 
     def penalite(self, cible):
-        """cible prend 1 dé de la réserve (Pétard, Chat). Taro peut refuser."""
+        """cible prend 1 dé du panier (Pétard, Chat). Taro peut refuser."""
         if cible.refus and cible.des <= 4:
             cible.refus -= 1
             return

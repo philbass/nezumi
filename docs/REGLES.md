@@ -8,7 +8,7 @@ Les chiffres se règlent dans `outils/simulation.py` ; ce document et le script 
 - **2 à 6 souris** autour d'une table basse. En solo, tu affrontes 1 à 5 souris pilotées par l'IA ; en multijoueur, chacun joue sur son téléphone.
 - Chaque souris commence avec **5 dés** et **2 cartes**.
 - À ton tour, tu lances tous tes dés : les **fromages** paient des cartes, les **cartes** font piocher, les **dés offerts** partent chez un adversaire.
-- **La première souris qui n'a plus aucun dé gagne.**
+- **La première souris qui n'a plus aucun dé gagne.** C'est comme vider sa main au Uno, mais avec des dés : on les donne aux autres ou on les jette dans le panier.
 - Une partie dure **7 à 9 manches** (une manche = chaque souris joue une fois), soit une dizaine de minutes à 4.
 
 ## 2. Le matériel
@@ -23,19 +23,19 @@ Les chiffres se règlent dans `outils/simulation.py` ; ce document et le script 
 
 > Changement par rapport à la charte : elle prévoyait fromage ×3, carte ×1, dé offert ×1, soit 5 faces. Il fallait une sixième face ; la simulation montre qu'un **deuxième dé offert** rend la partie plus vive : à 4 joueurs, 7,7 manches en moyenne, contre 10,7 avec une deuxième face carte et 10,1 avec un quatrième fromage. À valider.
 
-### La réserve
+### Le panier
 
-Les dés qui ne sont à personne. On y remet des dés (Onigiri, Bentō, Grignoter) et on en reprend (Pétard, Ombre du chat). Elle est illimitée.
+Un panier posé au milieu de la table, plein de dés qui ne sont à personne. Jeter un dé dans le panier (Onigiri, Bentō, Grignoter) le sort du jeu : c'est la meilleure façon de s'en débarrasser. Le Pétard et L'ombre du chat obligent un adversaire à en reprendre. Le panier ne se vide jamais.
 
 ### La pioche : 35 cartes, 10 sortes
 
 | Carte | Coût | Ex. | Effet |
 |---|---|---|---|
-| **Onigiri** | 2 🧀 | 8 | Remets 1 de tes dés dans la réserve. |
-| **Bentō** | 3 🧀 | 4 | Remets 2 de tes dés dans la réserve. |
+| **Onigiri** | 2 🧀 | 8 | Remets 1 de tes dés dans le panier. |
+| **Bentō** | 3 🧀 | 4 | Remets 2 de tes dés dans le panier. |
 | **Baluchon** | 2 🧀 | 4 | Donne 1 de tes dés à l'adversaire de ton choix. |
-| **Pétard** | 2 🧀 | 3 | Un adversaire prend 1 dé dans la réserve. |
-| **L'ombre du chat** | 5 🧀 | 1 | Chaque adversaire prend 1 dé dans la réserve. |
+| **Pétard** | 2 🧀 | 3 | Un adversaire prend 1 dé dans le panier. |
+| **L'ombre du chat** | 5 🧀 | 1 | Chaque adversaire prend 1 dé dans le panier. |
 | **Sieste** | 4 🧀 | 2 | Un adversaire passe son prochain tour. |
 | **Lanterne** | 1 🧀 | 3 | Vole 1 carte au hasard dans la main d'un adversaire. |
 | **Thé vert** | 1 🧀 | 3 | Pioche 2 cartes. |
@@ -57,7 +57,7 @@ Trois familles : se **délester** (Onigiri, Bentō, Baluchon), **gêner** le men
 3. **Piocher.** Pour chaque 🃏, pioche 1 carte.
 4. **Dépenser les fromages.** Additionne tes 🧀 : c'est ton budget du tour. Dans l'ordre que tu veux :
    - joue des cartes de ta main en payant leur coût ;
-   - **Grignoter** (une fois par tour) : paie 3 🧀 pour remettre 1 de tes dés dans la réserve.
+   - **Grignoter** (une fois par tour) : paie 3 🧀 pour remettre 1 de tes dés dans le panier.
    Les fromages non dépensés sont perdus.
 5. **Fin du tour.** Si tu as plus de 6 cartes, défausse jusqu'à 6.
 
@@ -71,7 +71,7 @@ Les dés restent chez toi d'un tour à l'autre : seul leur nombre compte.
 
 ## 6. Précisions
 
-- **Ombrelle** : un dé renvoyé peut être renvoyé à son tour par une autre Ombrelle. Elle ne protège pas des dés pris dans la réserve (Pétard, Ombre du chat).
+- **Ombrelle** : un dé renvoyé peut être renvoyé à son tour par une autre Ombrelle. Elle ne protège pas des dés pris dans le panier (Pétard, Ombre du chat).
 - **Sieste** : la souris endormie ne lance pas ses dés et ne fait rien à son tour, mais peut toujours jouer une Ombrelle.
 - **Bentō** avec un seul dé : tu remets ton dernier dé et tu gagnes.
 - **Éventail** : les dés relancés appliquent leur nouvelle face (un 🎁 est donné, un 🃏 fait piocher, un 🧀 s'ajoute au budget).
@@ -83,7 +83,7 @@ Chaque souris a un pouvoir. En solo, chaque adversaire IA joue aussi avec un sty
 | Souris | Pouvoir | Style de l'IA | Niveau |
 |---|---|---|---|
 | **Kiko**, la ninja | **Une fois par partie**, pendant ton tour, regarde la main d'un adversaire et prends-y la carte de ton choix. | Rusée : garde ses attaques pour le meneur, vole les Ombrelles. | ★★★ |
-| **Taro**, le sumo | **Deux fois par partie**, refuse un dé qu'on te donne ou que tu devrais prendre dans la réserve : il retourne dans la réserve. | Prudente : garde ses Ombrelles, encaisse, avance lentement. | ★★ |
+| **Taro**, le sumo | **Deux fois par partie**, refuse un dé qu'on te donne ou que tu devrais prendre dans le panier : il retourne dans le panier. | Prudente : garde ses Ombrelles, encaisse, avance lentement. | ★★ |
 | **Yuzu**, la cheffe sushi | Quand ton lancer donne **au moins 3 🧀**, pioche 1 carte de plus. | Collectionneuse : joue Thé vert et Lanterne, garde une main pleine. | ★★ |
 | **Bō**, le vagabond | **Une fois par tour**, après ton lancer, relance un de tes dés. | Joueuse : relance pour chercher le 🎁, prend des risques. | ★★★ |
 | **Sensei Gōda**, le vieux sage | **Une fois par tour**, quand tu pioches grâce à un 🃏, regarde les 2 premières cartes, garde-en une et glisse l'autre sous la pioche. | La plus forte : compte les cartes jouées, joue au meilleur moment. | ★★★★ |
