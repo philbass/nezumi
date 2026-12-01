@@ -6,6 +6,7 @@
   "use strict";
   const { CARTES, HEROS, FAMILLES, REGLES, Partie } = window.Nezumi;
   const IA = window.NezumiIA;
+  const R = window.NezumiReseau;
   const app = document.getElementById("app");
   const ORDRE_HEROS = ["kiko", "taro", "yuzu", "bo", "goda", "momo"];
 
@@ -27,7 +28,7 @@
   const tete = (h) => `img/${HEROS[h].image}_tete.webp`;
 
   // ------------------------------------------------------------------ état
-  const REGLAGES_DEFAUT = { moi: "yuzu", adv: ["momo", "taro"], aide: true, vitesse: "normal" };
+  const REGLAGES_DEFAUT = { moi: "yuzu", adv: ["momo", "taro"], aide: true, vitesse: "normal", pseudo: "", id: "", dernierSalon: null };
   function charger() {
     try {
       const r = JSON.parse(localStorage.getItem("nezumi.reglages") || "null");
@@ -51,7 +52,12 @@
     gen: 0, // numéro de partie : une partie abandonnée se fige
     roulement: false,
     regleIdx: 0,
+    multi: null, // { role: "hote" | "invite", code, mode, hote | invite, salon, alerte }
+    limite: null, // heure limite pour répondre (minuteur du multijoueur)
+    erreurMulti: "",
+    codeSaisi: "",
   };
+  if (!etat.reglages.id) { etat.reglages.id = R.nouvelId(); sauver(); }
 
   const vitesse = () => (etat.reglages.vitesse === "rapide" ? 0.45 : 1);
   const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -159,19 +165,36 @@
 
   // ------------------------------------------------------------------ joueur humain
   const cerveauHumain = {
-    choisir(p, j, q) {
+    /** opts (multijoueur) : { limite: heure limite, auto: l'IA répond à l'heure limite } */
+    choisir(p, j, q, opts) {
+      opts = opts || {};
       return new Promise((resolve) => {
         etat.conseil = null;
-        etat.question = {
+        let minuterie = null;
+        const question = {
           q,
           repondre(v) {
+            if (etat.question !== question) return;
+            clearTimeout(minuterie);
             etat.question = null;
+            etat.limite = null;
             etat.conseil = null;
             etat.feuille = null;
             rendre();
             resolve(v);
           },
         };
+        etat.question = question;
+        etat.limite = opts.limite || null;
+        if (opts.limite && opts.auto) {
+          minuterie = setTimeout(async () => {
+            if (etat.question !== question) return;
+            const v = await IA.cerveau(null).choisir(p, j, q);
+            if (etat.question !== question) return;
+            toast("Temps écoulé : l'IA a joué pour toi.", "alerte");
+            question.repondre(v);
+          }, Math.max(0, opts.limite - Date.now()));
+        }
         // feuilles de choix
         if (q.type === "ombrelle" || q.type === "taro" || q.type === "goda" || q.type === "kiko" || q.type === "momo" || q.type === "defausse") {
           etat.feuille = feuilleQuestion;
@@ -183,6 +206,7 @@
 
   // ------------------------------------------------------------------ partie
   function nouvellePartie() {
+    if (etat.multi) return lancerMulti();
     const r = etat.reglages;
     const gen = ++etat.gen;
     const ids = [r.moi].concat(r.adv.filter((h) => h !== r.moi));
@@ -401,12 +425,23 @@
   // ------------------------------------------------------------------ rendu
   function rendre() {
     const s = window.scrollY;
+    // un champ de saisie garde le focus et le curseur malgré le re-rendu
+    const f = document.activeElement;
+    const focus = f && f.id && f.tagName === "INPUT" ? { id: f.id, a: f.selectionStart, b: f.selectionEnd } : null;
     let html = "";
     if (etat.ecran === "accueil") html = htmlAccueil();
     else if (etat.ecran === "prep") html = htmlPrep();
+    else if (etat.ecran === "multi") html = htmlMulti();
+    else if (etat.ecran === "salon") html = htmlSalon();
     else html = htmlTable();
+    if (etat.multi && etat.multi.alerte) html += `<div class="bandeau-reseau">${etat.multi.alerte}</div>`;
     if (etat.feuille) html += `<div class="voile" data-act="${etat.question && etat.feuille === feuilleQuestion ? "" : "fermer"}"></div><div class="feuille">${etat.feuille()}</div>`;
     app.innerHTML = html;
+    if (focus) {
+      const g = document.getElementById(focus.id);
+      if (g) { g.focus(); try { g.setSelectionRange(focus.a, focus.b); } catch (e) { /* rien */ } }
+    }
+    majChrono();
     if (etat.ecran === "table") {
       const j = document.querySelector(".journal-liste");
       if (j) j.scrollTop = 0;
@@ -420,9 +455,11 @@
       <p class="accroche">Lance tes dés, joue tes cartes,<br>et <b>débarrasse-toi de tous tes dés</b> avant les autres souris !</p>
       <div class="pile-boutons">
         <button class="btn principal" data-act="preparer">Jouer contre les souris</button>
+        <button class="btn principal" data-act="multi">Jouer entre amis</button>
+        ${salonARejoindre() ? `<button class="btn turquoise" data-act="revenir">Revenir dans le salon ${salonARejoindre().code}</button>` : ""}
         <button class="btn secondaire" data-act="regles">Comment jouer</button>
       </div>
-      <p class="version">Prototype · règles v1 · solo contre l'IA</p>
+      <p class="version">Prototype · règles v1.1 · solo ou entre amis</p>
     </section>`;
   }
 
@@ -501,8 +538,8 @@
       const ciblable = ciblage && q.options.includes(j.idx);
       const H = HEROS[j.heros];
       return `<button class="adv ${p.actif === j ? "actif" : ""} ${ciblable ? "ciblable" : ""} ${cs === "j" + j.idx ? "conseille" : ""}" data-act="${ciblable ? "cible" : "info"}" data-joueur="${j.idx}">
-        <span class="tete"><img src="${tete(j.heros)}" alt="">${j.passe ? '<span class="badge dodo">💤</span>' : ""}</span>
-        <span class="a-nom">${H.nom}</span>
+        <span class="tete"><img src="${tete(j.heros)}" alt="">${j.passe ? '<span class="badge dodo">💤</span>' : ""}${j.absent ? '<span class="badge-ia" title="Absent : l\'IA joue pour lui">IA</span>' : ""}</span>
+        <span class="a-nom">${H.nom}</span>${j.pseudo ? `<span class="a-pseudo">${echapper(j.pseudo)}</span>` : ""}
         <span class="a-cpt"><span class="cpt-de">${SVG.de}<b>${j.des}</b></span><span class="cpt-carte">${SVG.dos}<b>${j.main.length}</b></span></span>
       </button>`;
     }).join("");
@@ -594,7 +631,7 @@
           ${dessus ? `<span class="dessus" title="Défausse">${CARTES[dessus].icone}</span>` : ""}</div>
       </div>
       <div class="coach ${etat.conseil ? "avec-conseil" : ""}">
-        <span class="coach-ico">${etat.conseil ? "💡" : "🏮"}</span><p>${texte}</p>
+        <span class="coach-ico">${etat.conseil ? "💡" : "🏮"}</span><p>${texte}</p>${etat.limite && q ? '<span class="chrono"></span>' : ""}
         ${conseilDispo ? '<button class="btn mini" data-act="conseil">💡 Conseil</button>' : ""}
       </div>
       <div class="zone-moi ${actif === moi ? "actif" : ""}" data-joueur="${moi.idx}">
@@ -621,27 +658,28 @@
     const conseil = etat.reglages.aide
       ? etat.conseil ? `<p class="conseil-txt">💡 ${etat.conseil.texte}</p>` : '<button class="btn mini" data-act="conseil">💡 Conseil</button>'
       : "";
+    const chrono = etat.limite ? '<span class="chrono chrono-feuille"></span>' : "";
     const choixCartes = (cartes) => `<div class="rangee-cartes">${cartes.map((id, i) => htmlCarte(id, { act: "option", i, jouable: true, conseil: cs === "o" + i })).join("")}</div>`;
     switch (q.type) {
       case "ombrelle":
         return `<h3>${p.joueurs[q.src].nom} te donne un dé !</h3>
           <p>Tu as une <b>Ombrelle ☂️</b> : tu peux le lui renvoyer tout de suite.</p>
           <div class="pile-boutons"><button class="btn principal ${cs === "oui" ? "conseille" : ""}" data-act="option" data-v="1">☂️ Renvoyer le dé</button>
-          <button class="btn secondaire" data-act="option" data-v="0">Garder le dé et l'Ombrelle</button></div>${conseil}`;
+          <button class="btn secondaire" data-act="option" data-v="0">Garder le dé et l'Ombrelle</button></div>${conseil}${chrono}`;
       case "taro":
         return `<h3>${q.origine === "don" ? "On te donne un dé" : "Tu dois prendre un dé dans le panier"}</h3>
           <p>Pouvoir de Taro : refuse-le et il ${q.origine === "don" ? "repart chez celle ou celui qui te l'a donné" : "reste au panier"}. Il te reste <b>${pluriel(moi.refus, "refus")}</b> pour toute la partie.</p>
           <div class="pile-boutons"><button class="btn principal ${cs === "oui" ? "conseille" : ""}" data-act="option" data-v="1">Refuser le dé</button>
-          <button class="btn secondaire ${cs === "non" ? "conseille" : ""}" data-act="option" data-v="0">Accepter</button></div>${conseil}`;
+          <button class="btn secondaire ${cs === "non" ? "conseille" : ""}" data-act="option" data-v="0">Accepter</button></div>${conseil}${chrono}`;
       case "goda":
         return `<h3>Pouvoir de Gōda</h3><p>Voici la carte du dessus de la pioche. Garde-la, ou glisse-la sous la pioche et prends la suivante sans la voir.</p>
           <div class="rangee-cartes">${htmlCarte(q.cartes[0], {})}</div>
           <div class="pile-boutons"><button class="btn principal ${cs === "oui" ? "conseille" : ""}" data-act="option" data-v="1">Garder cette carte</button>
-          <button class="btn secondaire ${cs === "non" ? "conseille" : ""}" data-act="option" data-v="0">Prendre la suivante</button></div>${conseil}`;
+          <button class="btn secondaire ${cs === "non" ? "conseille" : ""}" data-act="option" data-v="0">Prendre la suivante</button></div>${conseil}${chrono}`;
       case "kiko":
-        return `<h3>Main de ${p.joueurs[q.cible].nom}</h3><p>Prends la carte de ton choix (un Omamori ne peut pas être volé).</p>${choixCartes(q.cartes)}${conseil}`;
+        return `<h3>Main de ${p.joueurs[q.cible].nom}</h3><p>Prends la carte de ton choix (un Omamori ne peut pas être volé).</p>${choixCartes(q.cartes)}${conseil}${chrono}`;
       case "defausse":
-        return `<h3>Trop de cartes</h3><p>Tu as ${moi.main.length} cartes, 6 au maximum. Touche une carte à défausser${q.trop > 1 ? ` (encore ${q.trop})` : ""}.</p>${choixCartes(moi.main)}${conseil}`;
+        return `<h3>Trop de cartes</h3><p>Tu as ${moi.main.length} cartes, 6 au maximum. Touche une carte à défausser${q.trop > 1 ? ` (encore ${q.trop})` : ""}.</p>${choixCartes(moi.main)}${conseil}${chrono}`;
     }
     return "";
   }
@@ -735,8 +773,11 @@
       <button class="btn secondaire" data-act="regles">Comment jouer</button>
       <label class="ligne-option"><span>Aide et conseils</span><input type="checkbox" data-act="aide" ${etat.reglages.aide ? "checked" : ""}></label>
       <div class="ligne-option"><span>Vitesse des IA</span><span class="segment"><button class="${etat.reglages.vitesse !== "rapide" ? "on" : ""}" data-act="vitesse" data-v="normal">Tranquille</button><button class="${etat.reglages.vitesse === "rapide" ? "on" : ""}" data-act="vitesse" data-v="rapide">Rapide</button></span></div>
-      <button class="btn secondaire" data-act="recommencer">Recommencer la partie</button>
-      <button class="btn secondaire" data-act="quitter">Quitter la partie</button></div>`;
+      ${etat.multi
+        ? etat.multi.role === "hote"
+          ? '<button class="btn secondaire" data-act="quitter-multi">Arrêter la partie pour tout le monde</button>'
+          : '<button class="btn secondaire" data-act="quitter-multi">Quitter (une souris IA te remplace)</button>'
+        : '<button class="btn secondaire" data-act="recommencer">Recommencer la partie</button><button class="btn secondaire" data-act="quitter">Quitter la partie</button>'}</div>`;
   }
 
   function feuilleVictoire() {
@@ -747,10 +788,14 @@
       <img src="img/${H.image}.webp" alt="">
       <h2>${gagne ? "Tu as gagné !" : `${H.nom} gagne !`}</h2>
       <p>${gagne ? `Plus un seul dé en ${pluriel(p.manche, "manche")}. Bravo !` : `${H.nom} s'est débarrassé${["kiko", "yuzu", "momo"].includes(g.heros) ? "e" : ""} de tous ses dés en ${pluriel(p.manche, "manche")}. Il te restait ${pluriel(etat.moi.des, "dé")}.`}</p>
-      <div class="pile-boutons"><button class="btn principal" data-act="recommencer">Rejouer</button>
+      ${etat.multi
+        ? `<div class="pile-boutons"><button class="btn principal" data-act="retour-salon">${etat.multi.role === "hote" ? "Rejouer (retour au salon)" : "Retour au salon"}</button>
+          <button class="btn secondaire" data-act="journal">Revoir le journal</button>
+          <button class="btn secondaire" data-act="quitter-multi">Quitter le salon</button></div></div>`
+        : `<div class="pile-boutons"><button class="btn principal" data-act="recommencer">Rejouer</button>
       <button class="btn secondaire" data-act="preparer">Changer de souris</button>
       <button class="btn secondaire" data-act="journal">Revoir le journal</button>
-      <button class="btn secondaire" data-act="quitter">Terminé, retour à l'accueil</button></div></div>`;
+      <button class="btn secondaire" data-act="quitter">Terminé, retour à l'accueil</button></div></div>`}`;
   }
 
   // ------------------------------------------------------------------ comment jouer (diapos)
@@ -831,6 +876,7 @@
     const r = etat.reglages;
     const q = etat.question && etat.question.q;
     const rep = etat.question && etat.question.repondre;
+    if (clicMulti(act, el)) return;
     switch (act) {
       case "": return;
       case "accueil": etat.ecran = "accueil"; etat.feuille = null; break;
@@ -895,7 +941,376 @@
     return q && ["ombrelle", "taro", "goda", "kiko", "momo", "defausse"].includes(q.type);
   }
 
+  // ------------------------------------------------------------------ multijoueur
+  const echapper = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  /** Un invité dont la page s'est rechargée peut revenir dans son salon (3 h au plus). */
+  function salonARejoindre() {
+    const d = etat.reglages.dernierSalon;
+    return !etat.multi && d && R.codeValide(d.code) && Date.now() - d.at < 3 * 3600 * 1000 ? d : null;
+  }
+
+  /** Lien partagé : ?salon=CODE ouvre directement l'écran pour rejoindre. */
+  function ouvrirLienSalon() {
+    const m = /[?&]salon=([A-Za-z]{4})/.exec(location.search);
+    if (!m) return;
+    etat.codeSaisi = m[1].toUpperCase();
+    etat.ecran = "multi";
+    // page rechargée pendant une partie : on revient tout de suite dans le salon
+    const d = salonARejoindre();
+    if (d && d.code === etat.codeSaisi) setTimeout(() => rejoindreSalon(d.code), 0);
+  }
+
+  function majChrono() {
+    const els = document.querySelectorAll(".chrono");
+    if (!els.length) return;
+    const s = etat.limite && etat.question ? Math.max(0, Math.ceil((etat.limite - Date.now()) / 1000)) : null;
+    els.forEach((el) => {
+      el.textContent = s == null ? "" : `⏱ ${s} s`;
+      el.classList.toggle("urgent", s != null && s <= 10);
+    });
+  }
+  setInterval(majChrono, 500);
+
+  // L'écran reste allumé pendant une partie entre amis (sinon le téléphone se met en veille et décroche)
+  let verrou = null;
+  async function garderEcranAllume() {
+    try { if (navigator.wakeLock && !verrou && !document.hidden) verrou = await navigator.wakeLock.request("screen"); if (verrou) verrou.addEventListener("release", () => (verrou = null)); } catch (e) { /* refusé : tant pis */ }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !etat.multi) return;
+    garderEcranAllume();
+    if (etat.multi.invite) etat.multi.invite.reveil();
+  });
+
+  function connexionImpossible(e) {
+    etat.erreurMulti = "Connexion impossible au service en ligne. Vérifie ta connexion Internet et réessaie." + (e && e.message ? ` (${echapper(e.message)})` : "");
+    etat.ecran = "multi";
+    rendre();
+  }
+
+  async function creerSalon() {
+    const r = etat.reglages;
+    const code = R.nouveauCode();
+    etat.erreurMulti = "";
+    let ouvert;
+    try { ouvert = await R.ouvrir(code); } catch (e) { return connexionImpossible(e); }
+    const m = { role: "hote", code, mode: ouvert.mode, salon: null };
+    etat.multi = m;
+    m.hote = new R.Hote({
+      transport: ouvert.transport, id: r.id, pseudo: r.pseudo, heros: r.moi, code,
+      ui: {
+        salon(s) {
+          if (etat.multi !== m) return;
+          m.salon = s;
+          if (etat.ecran === "salon") rendreSalonSiChange();
+        },
+        invite(t) { if (etat.multi === m && etat.ecran === "table") toast(t, "alerte"); },
+      },
+    });
+    m.salon = m.hote.etatSalon();
+    etat.ecran = "salon";
+    garderEcranAllume();
+    rendre();
+  }
+
+  async function rejoindreSalon(code) {
+    const r = etat.reglages;
+    code = String(code || "").toUpperCase().trim();
+    if (!R.codeValide(code)) { etat.erreurMulti = "Le code d'un salon a 4 lettres."; rendre(); return; }
+    etat.erreurMulti = "";
+    let ouvert;
+    try { ouvert = await R.ouvrir(code); } catch (e) { return connexionImpossible(e); }
+    const m = { role: "invite", code, mode: ouvert.mode, salon: null };
+    etat.multi = m;
+    etat.ecran = "salon";
+    rendre();
+    const actuel = () => etat.multi === m;
+    m.invite = new R.Invite({
+      transport: ouvert.transport, id: r.id, pseudo: r.pseudo, heros: r.moi, code,
+      ui: {
+        salon(s) {
+          if (!actuel()) return;
+          m.salon = s;
+          const moi = s.places.find((p) => p.id === r.id);
+          if (moi && moi.heros !== r.moi) { r.moi = moi.heros; sauver(); }
+          if (etat.ecran === "salon") rendreSalonSiChange();
+        },
+        refuse(raison) { if (actuel()) fermerMulti(raison); },
+        ferme() { if (actuel()) fermerMulti("L'hôte a fermé le salon."); },
+        hote(present) {
+          if (!actuel()) return;
+          m.alerte = present ? null : "📡 L'hôte ne répond plus… La partie reprendra dès que son téléphone sera de nouveau en ligne.";
+          rendre();
+        },
+        nouvellePartie(miroir) {
+          if (!actuel()) return;
+          etat.gen++;
+          etat.partie = miroir;
+          etat.moi = miroir.joueurs.find((j) => j.id === r.id);
+          etat.journal = [];
+          etat.question = etat.conseil = etat.feuille = null;
+          etat.ecran = "table";
+          garderEcranAllume();
+          rendre();
+        },
+        async evenement(e) {
+          if (!actuel() || !etat.moi) return;
+          const gen = etat.gen;
+          await ecouteur(e, gen);
+          if (e.type === "victoire" && gen === etat.gen) { etat.feuille = feuilleVictoire; rendre(); }
+        },
+        question(q, miroir, moi, limite) {
+          if (!actuel() || !moi) return new Promise(() => {});
+          return cerveauHumain.choisir(miroir, moi, q, { limite });
+        },
+        annule() {
+          if (!actuel() || !etat.question) return;
+          toast("Temps écoulé : l'IA a joué pour toi.", "alerte");
+          etat.question.repondre(R.ANNULE);
+        },
+        reprise(miroir) {
+          if (!actuel()) return;
+          etat.gen++;
+          etat.partie = miroir;
+          etat.moi = miroir.joueurs.find((j) => j.id === r.id);
+          etat.question = etat.conseil = null;
+          etat.feuille = miroir.gagnant ? feuilleVictoire : null;
+          etat.ecran = "table";
+          rendre();
+        },
+      },
+    });
+    r.dernierSalon = { code, at: Date.now() };
+    sauver();
+  }
+
+  function rendreSalonSiChange() {
+    const m = etat.multi;
+    const cle = JSON.stringify([m.salon.places, m.salon.etat, m.salon.minuteur]);
+    if (cle === m.cleRendu) return;
+    m.cleRendu = cle;
+    rendre();
+  }
+
+  function lancerMulti() {
+    const m = etat.multi;
+    if (!m || m.role !== "hote") return;
+    const hote = m.hote;
+    const gen = ++etat.gen;
+    const cerveauHote = {
+      choisir(p, j, q) {
+        const ms = hote.delai(p, j, q);
+        if (ms <= 0) return IA.cerveau(null).choisir(p, j, q); // temps du tour écoulé : l'IA finit le tour
+        return cerveauHumain.choisir(p, j, q, ms === Infinity ? {} : { limite: Date.now() + ms, auto: true });
+      },
+    };
+    const res = hote.lancer({ cerveauHote, ecouteur: (e) => ecouteur(e, gen), delaiIA: (s) => attendre(s * 650, gen) });
+    if (!res) return;
+    etat.journal = [];
+    etat.question = etat.conseil = etat.feuille = null;
+    etat.partie = res.partie;
+    etat.moi = res.partie.joueurs[0];
+    etat.ecran = "table";
+    garderEcranAllume();
+    rendre();
+    res.fin.then(() => {
+      if (gen !== etat.gen) return;
+      etat.feuille = feuilleVictoire;
+      rendre();
+    });
+  }
+
+  /** Fin du salon décidée par l'autre côté (refus, hôte parti) : retour à l'écran multijoueur avec un message. */
+  function fermerMulti(message) {
+    const m = etat.multi;
+    if (m && m.invite) m.invite.arreter();
+    etat.multi = null;
+    etat.gen++;
+    etat.partie = null;
+    etat.question = etat.feuille = null;
+    etat.limite = null;
+    etat.reglages.dernierSalon = null;
+    sauver();
+    etat.erreurMulti = message || "";
+    etat.ecran = "multi";
+    rendre();
+  }
+
+  /** Quitter le salon de son plein gré. */
+  function quitterMulti(versEcran) {
+    const m = etat.multi;
+    if (m && m.hote) m.hote.fermer();
+    if (m && m.invite) m.invite.quitter();
+    etat.multi = null;
+    etat.gen++;
+    etat.partie = null;
+    etat.question = etat.feuille = null;
+    etat.limite = null;
+    etat.reglages.dernierSalon = null;
+    sauver();
+    etat.ecran = versEcran || "accueil";
+    if (verrou) { verrou.release().catch(() => {}); verrou = null; }
+    rendre();
+  }
+
+  async function partager() {
+    const m = etat.multi;
+    const url = location.origin + location.pathname + "?salon=" + m.code;
+    const texte = `Viens jouer à Nezumi avec moi ! Code du salon : ${m.code}`;
+    try {
+      if (navigator.share) { await navigator.share({ title: "Nezumi", text: texte, url }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(texte + "\n" + url); m.copie = true; } catch (e) { m.copie = false; }
+    rendre();
+  }
+
+  function htmlMulti() {
+    const r = etat.reglages;
+    return `<section class="ecran multi">
+      <header class="entete"><button class="rond" data-act="accueil" aria-label="Retour">‹</button><h2>Jouer entre amis</h2></header>
+      <p class="intro">Chacun joue sur son téléphone. Une personne crée le salon et partage son <b>code de 4 lettres</b>. Les places libres sont prises par des souris IA.</p>
+      ${salonARejoindre() ? `<button class="btn turquoise large" data-act="revenir">Revenir dans le salon ${salonARejoindre().code}</button>` : ""}
+      ${R.enLigne() ? "" : `<p class="note-essai">Mode essai : le service en ligne n'est pas encore branché. Pour l'instant, deux onglets de ce navigateur peuvent jouer ensemble.</p>`}
+      <label class="champ"><span>Ton prénom</span><input id="pseudo" maxlength="16" value="${echapper(r.pseudo)}" placeholder="Pour que tes amis te reconnaissent" autocomplete="nickname"></label>
+      <div class="bloc">
+        <h3>Créer un salon</h3>
+        <p>Tu seras l'hôte : c'est ton téléphone qui fait tourner la partie, garde l'appli ouverte.</p>
+        <button class="btn principal large" data-act="creer">Créer un salon</button>
+      </div>
+      <div class="bloc">
+        <h3>Rejoindre un salon</h3>
+        <div class="rejoindre">
+          <input id="code" maxlength="4" value="${echapper(etat.codeSaisi)}" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Code du salon">
+          <button class="btn principal" data-act="rejoindre">Rejoindre</button>
+        </div>
+      </div>
+      ${etat.erreurMulti ? `<p class="erreur">${etat.erreurMulti}</p>` : ""}
+    </section>`;
+  }
+
+  function htmlSalon() {
+    const m = etat.multi, r = etat.reglages, s = m.salon;
+    const hote = m.role === "hote";
+    const entete = `<header class="entete"><button class="rond" data-act="annuler-multi" aria-label="Quitter le salon">‹</button><h2>Salon</h2></header>`;
+    if (!s) {
+      return `<section class="ecran salon">${entete}
+        <div class="attente-salon"><div class="code-grand">${m.code.split("").map((l) => `<span>${l}</span>`).join("")}</div><p>Connexion au salon…</p></div></section>`;
+    }
+    const places = s.places;
+    const parHeros = new Map(places.map((p) => [p.heros, p]));
+    const libres = ORDRE_HEROS.filter((h) => !parHeros.has(h));
+    const nomHote = places[0] ? places[0].pseudo || HEROS[places[0].heros].nom : "l'hôte";
+
+    const tuiles = ORDRE_HEROS.map((h) => {
+      const p = parHeros.get(h);
+      const moi = p && p.id === r.id;
+      const ami = p && !moi && p.type !== "ia";
+      const etiquette = moi ? "toi" : ami ? echapper(p.pseudo || "un ami") : p ? "IA" : "";
+      return `<button class="tuile ${moi ? "choisie" : ""} ${ami ? "grise" : ""}" data-act="${ami ? "rien" : "moi-salon"}" data-h="${h}">
+        <img src="${tete(h)}" alt=""><span class="t-nom">${HEROS[h].nom}</span><span class="t-qui">${etiquette || "&nbsp;"}</span></button>`;
+    }).join("");
+    const moiPl = places.find((p) => p.id === r.id);
+    const H = moiPl ? HEROS[moiPl.heros] : null;
+
+    const lignes = places.map((p) => {
+      const pastille = p.type === "ia" ? ["ia", "IA"] : p.absent ? ["absent", "Absent"] : p.type === "hote" ? ["pret", "Hôte"] : ["pret", "Prêt"];
+      const qui = p.type === "ia" ? "Souris IA" : echapper(p.pseudo || (p.type === "hote" ? "L'hôte" : "Un ami"));
+      return `<li class="place"><img src="${tete(p.heros)}" alt="">
+        <span class="p-nom"><b>${HEROS[p.heros].nom}</b><small>${qui}${p.id === r.id ? " · toi" : ""}</small></span>
+        <span class="pastille ${pastille[0]}">${pastille[1]}</span>
+        ${hote && p.type !== "hote" ? `<button class="rond petit" data-act="retirer" data-id="${echapper(p.id)}" aria-label="Retirer">×</button>` : ""}</li>`;
+    }).join("");
+
+    const ajoutIA = hote && places.length < R.PLACES_MAX && libres.length
+      ? `<p class="sous-titre">Ajouter une souris IA</p><div class="ajout-ia">${libres.map((h) => `<button class="mini-souris" data-act="ia-ajout" data-h="${h}"><img src="${tete(h)}" alt=""><span>+ ${HEROS[h].nom}</span></button>`).join("")}</div>`
+      : "";
+
+    const bas = hote
+      ? `<label class="ligne-option"><span>Minuteur : 45 s par tour, puis l'IA joue à ta place</span><input type="checkbox" data-act="minuteur" ${s.minuteur ? "checked" : ""}></label>
+         <button class="btn principal large" data-act="lancer-multi" ${places.length >= 2 ? "" : "disabled"}>Lancer la partie · ${places.length} souris</button>
+         ${places.length < 2 ? '<p class="astuce">Attends un ami ou ajoute une souris IA pour commencer.</p>' : ""}`
+      : `<p class="attente-hote">${s.etat === "partie" ? "Partie en cours…" : `En attente de ${echapper(nomHote)} : l'hôte lance la partie.`}</p>`;
+
+    return `<section class="ecran salon">${entete}
+      <div class="carte-code">
+        <small>Code du salon</small>
+        <div class="code-grand">${m.code.split("").map((l) => `<span>${l}</span>`).join("")}</div>
+        ${hote ? `<button class="btn secondaire" data-act="partager">${m.copie ? "Lien copié ✓" : "Partager le lien"}</button>` : ""}
+        ${m.mode === "local" ? '<p class="note-essai">Mode essai : seuls les onglets de ce navigateur voient ce salon.</p>' : ""}
+      </div>
+      <label class="champ"><span>Ton prénom</span><input id="pseudo" maxlength="16" value="${echapper(r.pseudo)}" placeholder="Pour que tes amis te reconnaissent" autocomplete="nickname"></label>
+      <h3>Ta souris</h3>
+      <div class="grille">${tuiles}</div>
+      ${H ? `<div class="pouvoir-box"><b>${H.nom}, ${H.titre}</b><br>${symboles(H.pouvoir)}</div>` : ""}
+      <h3>Autour de la table <small>${places.length} sur ${R.PLACES_MAX}</small></h3>
+      <ul class="places">${lignes}</ul>
+      ${ajoutIA}
+      <div class="bas-salon">${bas}</div>
+    </section>`;
+  }
+
+  /** Clics propres au multijoueur. Renvoie true si le clic est traité. */
+  function clicMulti(act, el) {
+    const r = etat.reglages, m = etat.multi;
+    switch (act) {
+      case "multi": etat.ecran = "multi"; etat.feuille = null; etat.erreurMulti = ""; rendre(); return true;
+      case "creer": creerSalon(); return true;
+      case "rejoindre": rejoindreSalon(etat.codeSaisi); return true;
+      case "revenir": { const d = salonARejoindre(); if (d) rejoindreSalon(d.code); return true; }
+      case "annuler-multi": quitterMulti("multi"); return true;
+      case "quitter-multi": quitterMulti("accueil"); return true;
+      case "partager": if (m) partager(); return true;
+      case "moi-salon": {
+        if (!m) return true;
+        const h = el.dataset.h;
+        r.moi = h;
+        sauver();
+        if (m.hote) m.hote.choisirHeros(h);
+        else if (m.invite) m.invite.choisir(h);
+        rendre();
+        return true;
+      }
+      case "ia-ajout": if (m && m.hote) m.hote.ajouterIA(el.dataset.h); return true;
+      case "retirer": if (m && m.hote) m.hote.retirer(el.dataset.id); return true;
+      case "minuteur": if (m && m.hote) m.hote.basculerMinuteur(el.checked); return true;
+      case "lancer-multi": lancerMulti(); return true;
+      case "retour-salon":
+        if (!m) return true;
+        etat.gen++;
+        if (m.hote) m.hote.retourSalon();
+        etat.question = etat.feuille = null;
+        etat.ecran = "salon";
+        m.cleRendu = null;
+        rendre();
+        return true;
+    }
+    return false;
+  }
+
+  app.addEventListener("input", (ev) => {
+    const el = ev.target;
+    if (el.id === "pseudo") {
+      etat.reglages.pseudo = el.value.slice(0, 16);
+      sauver();
+    } else if (el.id === "code") {
+      const v = el.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+      if (v !== el.value) el.value = v;
+      etat.codeSaisi = v;
+    }
+  });
+  app.addEventListener("change", (ev) => {
+    if (ev.target.id !== "pseudo" || !etat.multi) return;
+    const m = etat.multi, p = etat.reglages.pseudo;
+    if (m.hote) m.hote.changerPseudo(p);
+    if (m.invite) m.invite.renommer(p);
+  });
+  app.addEventListener("keydown", (ev) => {
+    if (ev.target.id === "code" && ev.key === "Enter") rejoindreSalon(etat.codeSaisi);
+  });
+
   // Pour les tests automatiques : accès en lecture à l'état
   window.__nezumi = etat;
+  ouvrirLienSalon();
   rendre();
 })();

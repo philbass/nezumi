@@ -26,7 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Vérifier le moteur (parties IA contre IA)
-        run: node jeu/tests/simulation.js 500
+        run: |
+          node jeu/tests/simulation.js 500
+          node jeu/tests/reseau.js 10
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

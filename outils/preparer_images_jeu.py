@@ -20,7 +20,7 @@ for h, cy in HEROS.items():
     im.crop((x0, y0, x0 + cote, y0 + cote)).resize((256, 256), Image.LANCZOS).save(SORTIE / f"{h}_tete.webp", quality=82)
     im.resize((384, 688), Image.LANCZOS).save(SORTIE / f"{h}.webp", quality=78)
 
-for f in ["fond_table", "fond_grenier"]:
+for f in ["fond_table", "fond_grenier", "fond_jardin"]:
     Image.open(ART / f"{f}.webp").convert("RGB").resize((540, 968), Image.LANCZOS).save(SORTIE / f"{f}.webp", quality=72)
 
 # logo : le fond blanc devient transparent (remplissage depuis les coins), puis on ronge le liseré
