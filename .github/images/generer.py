@@ -98,10 +98,19 @@ POSES = {
     "victoire": "Triumphant victory: both arms raised high, huge proud grin, eyes sparkling, a few confetti and cherry petals in the air.",
     "defaite": "Sad defeat: ears drooping, eyes teary and looking down, small pout, shoulders slumped, holding the paws together.",
 }
+# Détails qui doivent rester visibles sur chaque pose (les premiers essais les perdaient parfois)
+GARDER = {
+    "kiko_ninja": "Kiko MUST keep her red cloth headband tied on her forehead with its long ribbons, in every pose.",
+    "taro_sumo": "Taro MUST keep the little topknot of fur on top of his head and his braided white and red mawashi belt, in every pose.",
+    "yuzu_cheffe": "Yuzu MUST keep her tall white chef hat on her head and her indigo happi coat with wave patterns, in every pose.",
+    "bo_vagabond": "Bō MUST keep his wide straw kasa hat with red cord on his head (face fully visible under it) and his patched cloak, in every pose.",
+    "goda_sage": "Sensei Gōda MUST keep his long white beard, bushy white eyebrows and round wooden glasses, in every pose.",
+    "momo_the": "Momo MUST keep her pink flower hairpin and her pastel kimono with cherry blossom pattern, in every pose.",
+}
 REF_HEROS = {}
-for h in ["kiko_ninja", "taro_sumo"]:
+for h in GARDER:
     for pose, texte in POSES.items():
-        IMAGES[f"{h}_{pose}"] = (STYLE + POSE + texte, "1:1")
+        IMAGES[f"{h}_{pose}"] = (STYLE + POSE + GARDER[h] + " " + texte, "1:1")
         REF_HEROS[f"{h}_{pose}"] = h
 
 REFS = {"fond": ["reference_style.png"], "": ["reference_style.png", "reference_dodu.png"]}
