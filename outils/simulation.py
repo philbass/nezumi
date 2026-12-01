@@ -21,11 +21,11 @@ from collections import Counter
 
 # --------------------------------------------------------------------------- réglages
 PARAMS = {
-    "des_depart": 5,        # dés par joueur au début
+    "des_depart": 7,        # dés par joueur au début (v1 : 5)
     "main_depart": 2,       # cartes en main au début
     "main_max": 6,          # on défausse au-delà, en fin de tour
     "manches_max": 60,      # garde-fou : au-delà, partie nulle
-    "grignoter": 3,         # action de base : ce nombre de fromages remet 1 dé dans le panier (0 = désactivé)
+    "grignoter": 0,         # Grignoter : ce nombre de fromages remet 1 dé dans le panier (0 = supprimé en v1.1 ; v1 : 3)
     "grignoter_max": 1,     # au plus ce nombre de fois par tour
 }
 
@@ -43,15 +43,22 @@ CARTES = {
     "lanterne":   (1, 3),   # vole 1 carte au hasard à un adversaire
     "the":        (1, 3),   # pioche 2 cartes
     "eventail":   (1, 3),   # relance jusqu'à 3 de tes fromages non dépensés
+    "omamori":    (0, 3),   # s'il ne te reste qu'un dé, jette-le dans le panier : tu gagnes (v1.1)
     "ombrelle":   (0, 4),   # réaction : renvoie un dé qu'on te donne (gratuit, hors de ton tour)
 }
 
 # réglages des pouvoirs
 POUVOIRS = {
-    "taro_refus": 2,        # Taro refuse un dé reçu, ce nombre de fois par partie
+    "taro_refus": 3,        # Taro refuse un dé reçu, ce nombre de fois par partie (v1 : 2)
     "momo_cout": 1,         # fromages payés par Momo pour échanger avec la défausse
     "kiko_au_choix": True,  # Kiko choisit la carte volée (sinon au hasard)
-    "yuzu_seuil": 3,        # fromages nécessaires pour la carte bonus de Yuzu
+    "yuzu_seuil": 5,        # fromages nécessaires pour la carte bonus de Yuzu (v1 : 3)
+    "taro_renvoi": True,    # le dé refusé par Taro repart chez celui qui l'a donné (v1 : au panier)
+    "taro_seuil": 4,
+    "bo_sans_offert": True,  # Bō ne relance que si son lancer n'a donné aucun dé offert (v1 : toujours)
+    "momo_prendre": True,   # Momo prend la carte de la défausse sans en rendre une (v1 : échange)
+    "goda_vues": 1,         # Gōda : 1 = regarde la carte du dessus, la garde ou la glisse sous la pioche ; 2+ = en regarde N, en garde 1 (v1 : 2)
+    "omamori_protege": True,  # personne ne peut voler un Omamori (Kiko, Lanterne)         # cartes regardées par Gōda (il en garde 1)        # l'IA de Taro refuse quand il a au plus ce nombre de dés
 }
 
 HEROS = ["kiko", "taro", "yuzu", "bo", "goda", "momo", "aucun"]
@@ -112,6 +119,11 @@ class Partie:
         if c:
             j.main.append(c)
 
+    def volables(self, j):
+        if POUVOIRS["omamori_protege"]:
+            return [c for c in j.main if c != "omamori"]
+        return list(j.main)
+
     def verifier(self, j):
         if j.des <= 0:
             raise Fin(j)
@@ -126,14 +138,16 @@ class Partie:
             self.defausse.append("ombrelle")
             self.donner(cible, src)          # le dé repart ; src peut le renvoyer à son tour
             return
-        if cible.refus and cible.des <= 4:
-            cible.refus -= 1                   # Taro refuse le dé : il retourne au panier
+        if cible.refus and cible.des <= POUVOIRS["taro_seuil"] + 1:
+            cible.refus -= 1                   # Taro refuse le dé
             cible.des -= 1
+            if POUVOIRS["taro_renvoi"]:        # variante : il repart chez l'expéditeur
+                src.des += 1
         self.verifier(src)
 
     def penalite(self, cible):
         """cible prend 1 dé du panier (Pétard, Chat). Taro peut refuser."""
-        if cible.refus and cible.des <= 4:
+        if cible.refus and cible.des <= POUVOIRS["taro_seuil"]:
             cible.refus -= 1
             return
         cible.des += 1
@@ -147,7 +161,7 @@ class Partie:
             j.passe = False
             return
         r = self.lancer(j.des)
-        if j.heros == "bo" and r["fromage"] >= 2:      # Bō relance un dé par tour
+        if j.heros == "bo" and r["fromage"] >= 2 and not (POUVOIRS["bo_sans_offert"] and r["offert"]):      # Bō relance un dé par tour
             r["fromage"] -= 1
             r += self.lancer(1)
         # 1. dés offerts
@@ -155,9 +169,17 @@ class Partie:
             self.donner(j, self.meneur(j))
         # 2. cartes
         nb_cartes = r["carte"]
-        if j.heros == "goda" and nb_cartes:             # Gōda : regarde 2, garde 1
+        if j.heros == "goda" and nb_cartes and POUVOIRS["goda_vues"] == 1:  # variante : aperçu
+            c = self.tirer()
+            if c and self.valeur(j, c) < 5:
+                self.pioche.insert(0, c)                  # sous la pioche
+                c = self.tirer()
+            if c:
+                j.main.append(c)
             nb_cartes -= 1
-            vues = [c for c in (self.tirer(), self.tirer()) if c]
+        if j.heros == "goda" and nb_cartes and POUVOIRS["goda_vues"] >= 2:  # Gōda : regarde 2, garde 1
+            nb_cartes -= 1
+            vues = [c for c in (self.tirer() for _ in range(POUVOIRS["goda_vues"])) if c]
             if vues:
                 vues.sort(key=lambda c: self.valeur(j, c), reverse=True)
                 j.main.append(vues[0])
@@ -170,7 +192,11 @@ class Partie:
         cout = POUVOIRS["momo_cout"]
         if j.heros == "momo" and self.defausse and j.main and fromages >= cout:  # Momo : échange
             pire = min(j.main, key=lambda c: self.valeur(j, c))
-            if self.valeur(j, self.defausse[-1]) > self.valeur(j, pire) + 0.5 + 2 * cout:
+            if POUVOIRS["momo_prendre"]:
+                if self.valeur(j, self.defausse[-1]) >= 2 + 2 * cout:
+                    fromages -= cout
+                    j.main.append(self.defausse.pop())
+            elif self.valeur(j, self.defausse[-1]) > self.valeur(j, pire) + 0.5 + 2 * cout:
                 fromages -= cout
                 j.main.remove(pire)
                 j.main.append(self.defausse.pop())
@@ -179,12 +205,16 @@ class Partie:
             cible = max(self.adversaires(j), key=lambda a: len(a.main))
             if len(cible.main) >= 3 or (cible.des <= 2 and cible.main):
                 j.pouvoir_utilise = True
-                if POUVOIRS["kiko_au_choix"]:
-                    c = max(cible.main, key=lambda c: self.valeur(j, c))
+                volables = self.volables(cible)
+                if not volables:
+                    j.pouvoir_utilise = False
+                elif POUVOIRS["kiko_au_choix"]:
+                    c = max(volables, key=lambda c: self.valeur(j, c))
                 else:
-                    c = self.rng.choice(cible.main)
-                cible.main.remove(c)
-                j.main.append(c)
+                    c = self.rng.choice(volables)
+                if volables:
+                    cible.main.remove(c)
+                    j.main.append(c)
         # 3. jouer des cartes avec les fromages, puis grignoter avec le reste
         fromages = self.acheter(j, fromages)
         g = self.p["grignoter"]
@@ -215,12 +245,14 @@ class Partie:
             "lanterne": 2,
             "the": 2,
             "eventail": 1.5,
+            "omamori": 20 if j.des <= 1 else 12,  # à garder précieusement pour la fin
         }[c]
 
     def acheter(self, j, fromages):
         while True:
             jouables = [c for c in set(j.main)
-                        if c != "ombrelle" and self.cartes[c][0] <= fromages]
+                        if c != "ombrelle" and self.cartes[c][0] <= fromages
+                        and (c != "omamori" or j.des <= 1)]
             if not jouables:
                 return fromages
             c = max(jouables, key=lambda c: (self.valeur(j, c), -self.cartes[c][0]))
@@ -235,7 +267,7 @@ class Partie:
             fromages = self.jouer(j, c, fromages)
 
     def jouer(self, j, c, fromages):
-        if c == "onigiri":
+        if c in ("onigiri", "omamori"):
             j.des -= 1
             self.verifier(j)
         elif c == "bento":
@@ -251,10 +283,10 @@ class Partie:
         elif c == "sieste":
             self.meneur(j).passe = True
         elif c == "lanterne":
-            advs = [a for a in self.adversaires(j) if a.main]
+            advs = [a for a in self.adversaires(j) if self.volables(a)]
             if advs:
                 a = max(advs, key=lambda a: len(a.main))
-                x = self.rng.choice(a.main)
+                x = self.rng.choice(self.volables(a))
                 a.main.remove(x)
                 j.main.append(x)
         elif c == "the":
