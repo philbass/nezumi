@@ -13,7 +13,7 @@ Porteur du projet : Eric. Il répond en français et préfère le tutoiement. Il
 | Héros | Des **souris** anthropomorphes, rondes et dodues. Pas de chats. |
 | Rendu | **3D cinéma façon chibi** : grosse tête, petit corps dodu, costumes très détaillés, matières, lumière de film d'animation, décors riches en profondeur. Pas de vectoriel plat. |
 | Logo | Piste « soleil levant », variante **C1** : oreilles de souris derrière un soleil rouge, nom blanc et indigo (`art/logo_c1.webp`) |
-| Dés | 3 symboles : **fromage** ×3 (paie les cartes), **carte** ×1 (pioche), **dé offert** ×2 (donné à un adversaire) ; la 2e face « dé offert » est une proposition des règles v1, à valider |
+| Dés | 3 symboles : **fromage** ×3 (paie les cartes), **carte** ×1 (pioche), **dé offert** ×2 (donné à un adversaire) |
 
 La charte graphique complète est dans [`docs/CHARTE.md`](docs/CHARTE.md).
 

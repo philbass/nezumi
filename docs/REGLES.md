@@ -21,7 +21,7 @@ Les chiffres se règlent dans `outils/simulation.py` ; ce document et le script 
 | 🃏 Carte | 1 | Pioche 1 carte |
 | 🎁 Dé offert | 2 | Donne ce dé à un adversaire |
 
-> Changement par rapport à la charte : elle prévoyait fromage ×3, carte ×1, dé offert ×1, soit 5 faces. Il fallait une sixième face ; la simulation montre qu'un **deuxième dé offert** rend la partie plus vive : à 4 joueurs, 7,7 manches en moyenne, contre 10,7 avec une deuxième face carte et 10,1 avec un quatrième fromage. À valider.
+> Validé par Eric le 1er décembre 2026 : la charte prévoyait 5 faces (fromage ×3, carte ×1, dé offert ×1) ; la sixième est un **deuxième dé offert**. La simulation montre que c'est la version la plus vive : à 4 joueurs, 7,7 manches en moyenne, contre 10,7 avec une deuxième face carte et 10,1 avec un quatrième fromage.
 
 ### Le panier
 
@@ -131,6 +131,5 @@ Limites : l'IA du script est simple et toujours la même ; de vrais joueurs (et 
 
 ## 10. À décider
 
-1. La sixième face du dé (deuxième 🎁, recommandé).
-2. Les noms des cartes (Onigiri, Bentō, Baluchon, Pétard, L'ombre du chat, Sieste, Lanterne, Thé vert, Éventail, Ombrelle).
-3. L'ombre du chat : les héros ne sont jamais des chats, mais un chat-menace en ombre chinoise peut être drôle. À garder ou à remplacer (par exemple « Le hibou »).
+1. Les noms des cartes (Onigiri, Bentō, Baluchon, Pétard, L'ombre du chat, Sieste, Lanterne, Thé vert, Éventail, Ombrelle).
+2. L'ombre du chat : les héros ne sont jamais des chats, mais un chat-menace en ombre chinoise peut être drôle. À garder ou à remplacer (par exemple « Le hibou »).
