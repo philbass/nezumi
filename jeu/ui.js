@@ -745,7 +745,8 @@
       <p>${gagne ? `Plus un seul dé en ${pluriel(p.manche, "manche")}. Bravo !` : `${H.nom} s'est débarrassé${["kiko", "yuzu", "momo"].includes(g.heros) ? "e" : ""} de tous ses dés en ${pluriel(p.manche, "manche")}. Il te restait ${pluriel(etat.moi.des, "dé")}.`}</p>
       <div class="pile-boutons"><button class="btn principal" data-act="recommencer">Rejouer</button>
       <button class="btn secondaire" data-act="preparer">Changer de souris</button>
-      <button class="btn secondaire" data-act="journal">Revoir le journal</button></div></div>`;
+      <button class="btn secondaire" data-act="journal">Revoir le journal</button>
+      <button class="btn secondaire" data-act="quitter">Terminé, retour à l'accueil</button></div></div>`;
   }
 
   // ------------------------------------------------------------------ comment jouer (diapos)
