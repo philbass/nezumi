@@ -1,5 +1,5 @@
 /*
- * Nezumi : moteur de règles (version 1, docs/REGLES.md).
+ * Nezumi : moteur de règles (version 1.1 : v1 de docs/REGLES.md + Omamori, 7 dés, sans Grignoter).
  *
  * Aucun accès à l'écran ici : le moteur décrit ce qui se passe (événements) et pose des
  * questions aux joueurs (décisions). L'interface et l'IA se branchent dessus, ce qui permet
@@ -15,7 +15,7 @@
   "use strict";
 
   const REGLES = {
-    desDepart: 7, // v1.1 : 7 au lieu de 5, pour compenser l'Omamori qui raccourcit la fin
+    desDepart: 7, // règles v1.1 (validées le 1er décembre 2026) : 7 au lieu de 5
     mainDepart: 2,
     mainMax: 6,
     grignoter: 0, // fromages pour remettre 1 dé dans le panier, une fois par tour (0 = pas de Grignoter ; v1 : 3)

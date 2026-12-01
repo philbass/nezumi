@@ -23,13 +23,13 @@ puis ouvrir http://localhost:8000 (ou l'adresse de l'ordinateur depuis le télé
 ```
 node jeu/tests/simulation.js 2000
 ```
-Durées attendues (essai v1.1 : 7 dés, Omamori, sans Grignoter) : environ 7,7 / 6,9 / 6,2 / 5,8 manches à 2 / 3 / 4 / 6 joueurs.
+Durées attendues (règles v1.1 : 7 dés, Omamori, sans Grignoter) : environ 7,7 / 6,9 / 6,2 / 5,8 manches à 2 / 3 / 4 / 6 joueurs.
 
 ## En ligne
 
 Le workflow `.github/workflows/pages.yml` publie ce dossier sur GitHub Pages à chaque push sur `main`, une fois Pages activé (Settings › Pages › Source : GitHub Actions).
 
-## Écarts avec les règles v1 (à valider par Eric)
+## Écarts avec les règles v1 (validés par Eric le 1er décembre 2026 : règles v1.1)
 
 Pour que la fin de partie ne tourne plus en rond (essai du 1er décembre) :
 - **Omamori** (×3, gratuite) : s'il ne te reste qu'un dé, jette-le dans le panier, tu gagnes. L'Ombrelle ne peut rien contre elle.
