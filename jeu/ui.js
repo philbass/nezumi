@@ -57,7 +57,9 @@
     erreurMulti: "",
     codeSaisi: "",
   };
-  if (!etat.reglages.id) { etat.reglages.id = R.nouvelId(); sauver(); }
+  // Identifiant du joueur dans un salon : un nouveau à chaque salon créé ou rejoint (deux onglets du même
+  // navigateur sont donc deux joueurs distincts) ; on ne réutilise l'ancien que pour revenir dans son salon.
+  etat.id = R.nouvelId();
 
   const vitesse = () => (etat.reglages.vitesse === "rapide" ? 0.45 : 1);
   const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -958,7 +960,7 @@
     etat.ecran = "multi";
     // page rechargée pendant une partie : on revient tout de suite dans le salon
     const d = salonARejoindre();
-    if (d && d.code === etat.codeSaisi) setTimeout(() => rejoindreSalon(d.code), 0);
+    if (d && d.code === etat.codeSaisi) setTimeout(() => rejoindreSalon(d.code, d.id), 0);
   }
 
   function majChrono() {
@@ -1001,13 +1003,14 @@
   async function creerSalon() {
     const r = etat.reglages;
     const code = R.nouveauCode();
+    etat.id = R.nouvelId();
     etat.erreurMulti = "";
     let ouvert;
     try { ouvert = await R.ouvrir(code); } catch (e) { return connexionImpossible(e); }
     const m = { role: "hote", code, mode: ouvert.mode, salon: null };
     etat.multi = m;
     m.hote = new R.Hote({
-      transport: ouvert.transport, id: r.id, pseudo: r.pseudo, heros: r.moi, code,
+      transport: ouvert.transport, id: etat.id, pseudo: r.pseudo, heros: r.moi, code,
       ui: {
         salon(s) {
           if (etat.multi !== m) return;
@@ -1024,8 +1027,9 @@
     rendre();
   }
 
-  async function rejoindreSalon(code) {
+  async function rejoindreSalon(code, idReprise) {
     const r = etat.reglages;
+    etat.id = idReprise || R.nouvelId();
     code = String(code || "").toUpperCase().trim();
     if (!R.codeValide(code)) { etat.erreurMulti = "Le code d'un salon a 4 lettres."; rendre(); return; }
     etat.erreurMulti = "";
@@ -1037,12 +1041,12 @@
     rendre();
     const actuel = () => etat.multi === m;
     m.invite = new R.Invite({
-      transport: ouvert.transport, id: r.id, pseudo: r.pseudo, heros: r.moi, code,
+      transport: ouvert.transport, id: etat.id, pseudo: r.pseudo, heros: r.moi, code,
       ui: {
         salon(s) {
           if (!actuel()) return;
           m.salon = s;
-          const moi = s.places.find((p) => p.id === r.id);
+          const moi = s.places.find((p) => p.id === etat.id);
           if (moi && moi.heros !== r.moi) { r.moi = moi.heros; sauver(); }
           if (etat.ecran === "salon") rendreSalonSiChange();
         },
@@ -1058,7 +1062,7 @@
           if (!actuel()) return;
           etat.gen++;
           etat.partie = miroir;
-          etat.moi = miroir.joueurs.find((j) => j.id === r.id);
+          etat.moi = miroir.joueurs.find((j) => j.id === etat.id);
           etat.journal = [];
           etat.question = etat.conseil = etat.feuille = null;
           etat.ecran = "table";
@@ -1084,7 +1088,7 @@
           if (!actuel()) return;
           etat.gen++;
           etat.partie = miroir;
-          etat.moi = miroir.joueurs.find((j) => j.id === r.id);
+          etat.moi = miroir.joueurs.find((j) => j.id === etat.id);
           etat.question = etat.conseil = null;
           etat.feuille = miroir.gagnant ? feuilleVictoire : null;
           etat.ecran = "table";
@@ -1092,7 +1096,7 @@
         },
       },
     });
-    r.dernierSalon = { code, at: Date.now() };
+    r.dernierSalon = { code, at: Date.now(), id: etat.id };
     sauver();
   }
 
@@ -1215,20 +1219,20 @@
 
     const tuiles = ORDRE_HEROS.map((h) => {
       const p = parHeros.get(h);
-      const moi = p && p.id === r.id;
+      const moi = p && p.id === etat.id;
       const ami = p && !moi && p.type !== "ia";
       const etiquette = moi ? "toi" : ami ? echapper(p.pseudo || "un ami") : p ? "IA" : "";
       return `<button class="tuile ${moi ? "choisie" : ""} ${ami ? "grise" : ""}" data-act="${ami ? "rien" : "moi-salon"}" data-h="${h}">
         <img src="${tete(h)}" alt=""><span class="t-nom">${HEROS[h].nom}</span><span class="t-qui">${etiquette || "&nbsp;"}</span></button>`;
     }).join("");
-    const moiPl = places.find((p) => p.id === r.id);
+    const moiPl = places.find((p) => p.id === etat.id);
     const H = moiPl ? HEROS[moiPl.heros] : null;
 
     const lignes = places.map((p) => {
       const pastille = p.type === "ia" ? ["ia", "IA"] : p.absent ? ["absent", "Absent"] : p.type === "hote" ? ["pret", "Hôte"] : ["pret", "Prêt"];
       const qui = p.type === "ia" ? "Souris IA" : echapper(p.pseudo || (p.type === "hote" ? "L'hôte" : "Un ami"));
       return `<li class="place"><img src="${tete(p.heros)}" alt="">
-        <span class="p-nom"><b>${HEROS[p.heros].nom}</b><small>${qui}${p.id === r.id ? " · toi" : ""}</small></span>
+        <span class="p-nom"><b>${HEROS[p.heros].nom}</b><small>${qui}${p.id === etat.id ? " · toi" : ""}</small></span>
         <span class="pastille ${pastille[0]}">${pastille[1]}</span>
         ${hote && p.type !== "hote" ? `<button class="rond petit" data-act="retirer" data-id="${echapper(p.id)}" aria-label="Retirer">×</button>` : ""}</li>`;
     }).join("");
@@ -1268,7 +1272,7 @@
       case "multi": etat.ecran = "multi"; etat.feuille = null; etat.erreurMulti = ""; rendre(); return true;
       case "creer": creerSalon(); return true;
       case "rejoindre": rejoindreSalon(etat.codeSaisi); return true;
-      case "revenir": { const d = salonARejoindre(); if (d) rejoindreSalon(d.code); return true; }
+      case "revenir": { const d = salonARejoindre(); if (d) rejoindreSalon(d.code, d.id); return true; }
       case "annuler-multi": quitterMulti("multi"); return true;
       case "quitter-multi": quitterMulti("accueil"); return true;
       case "partager": if (m) partager(); return true;
