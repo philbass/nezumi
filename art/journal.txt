@@ -19,3 +19,18 @@ Modèles d'images disponibles : ['gemini-3-pro-image', 'gemini-3-pro-image-previ
 ✓ fond_table (gemini-3-pro-image)
   → fond_table.webp (768, 1376)
 
+2026-12-01 11:42:37
+Modèles d'images disponibles : ['gemini-3-pro-image', 'gemini-3-pro-image-preview', 'gemini-2.5-flash-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-3.1-flash-image-preview']
+✓ logo_c1 (gemini-3-pro-image)
+  → logo_c1.webp (1024, 1024)
+✓ logo_c2 (gemini-3-pro-image)
+  → logo_c2.webp (1024, 1024)
+✓ logo_c3 (gemini-3-pro-image)
+  → logo_c3.webp (1024, 1024)
+✓ logo_c4 (gemini-3-pro-image)
+  → logo_c4.webp (1024, 1024)
+✓ logo_c5 (gemini-3-pro-image)
+  → logo_c5.webp (1024, 1024)
+✓ logo_c6 (gemini-3-pro-image)
+  → logo_c6.webp (1024, 1024)
+
