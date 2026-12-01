@@ -129,7 +129,11 @@ Limites : l'IA du script est simple et toujours la même ; de vrais joueurs (et 
 - **Salon** : 2 à 6 joueurs, les places libres peuvent être prises par des souris IA.
 - Aucune information cachée n'est partagée : seuls le nombre de dés et le nombre de cartes de chacun sont visibles.
 
-## 10. À décider
+## 10. Décisions
 
-1. Les noms des cartes (Onigiri, Bentō, Baluchon, Pétard, L'ombre du chat, Sieste, Lanterne, Thé vert, Éventail, Ombrelle).
-2. L'ombre du chat : les héros ne sont jamais des chats, mais un chat-menace en ombre chinoise peut être drôle. À garder ou à remplacer (par exemple « Le hibou »).
+Validé par Eric le 1er décembre 2026 :
+
+1. La sixième face du dé est un deuxième 🎁 dé offert.
+2. La réserve s'appelle **le panier**.
+3. Les noms des cartes sont gardés tels quels : Onigiri, Bentō, Baluchon, Pétard, L'ombre du chat, Sieste, Lanterne, Thé vert, Éventail, Ombrelle.
+4. L'ombre du chat est gardée : les héros ne sont jamais des chats, mais un chat-menace en ombre chinoise fait partie du jeu.
