@@ -989,6 +989,15 @@
     rendre();
   }
 
+  /** Le service en ligne refuse de lire ou d'écrire (le plus souvent : règles de la base pas publiées). */
+  function erreurReseau(e) {
+    const refus = e && /permission/i.test(String(e.code || e.message || e));
+    if (etat.multi && etat.multi.hote) { const h = etat.multi.hote; etat.multi.hote = null; h.fermer(); }
+    fermerMulti(refus
+      ? "Firebase refuse l'accès au salon : les règles de sécurité de la base ne sont pas publiées (console Firebase › Realtime Database › Règles)."
+      : "Le service en ligne a renvoyé une erreur" + (e && e.message ? ` (${echapper(e.message)})` : "") + ". Réessaie dans un moment.");
+  }
+
   async function creerSalon() {
     const r = etat.reglages;
     const code = R.nouveauCode();
@@ -1006,6 +1015,7 @@
           if (etat.ecran === "salon") rendreSalonSiChange();
         },
         invite(t) { if (etat.multi === m && etat.ecran === "table") toast(t, "alerte"); },
+        erreur(e) { if (etat.multi === m) erreurReseau(e); },
       },
     });
     m.salon = m.hote.etatSalon();
@@ -1037,6 +1047,7 @@
           if (etat.ecran === "salon") rendreSalonSiChange();
         },
         refuse(raison) { if (actuel()) fermerMulti(raison); },
+        erreur(e) { if (actuel()) erreurReseau(e); },
         ferme() { if (actuel()) fermerMulti("L'hôte a fermé le salon."); },
         hote(present) {
           if (!actuel()) return;
