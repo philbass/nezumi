@@ -82,6 +82,9 @@
   }
   const pluriel = (n, mot) => `${n} ${mot}${n > 1 && !mot.endsWith("s") ? "s" : ""}`;
 
+  /** Pronom pour une souris IA, prénom pour un ami (on ne connaît pas son genre). */
+  const ilElle = (idx, pronom) => (etat.partie.joueurs[idx].pseudo && etat.partie.joueurs[idx].humain ? etat.partie.joueurs[idx].nom : pronom);
+
   function decrire(e) {
     const p = etat.partie;
     const q = e.qui;
@@ -95,7 +98,7 @@
       case "lancer":
         return `${Nom(q)} ${estMoi(q) ? "lances" : "lance"} ${pluriel(e.faces.length, "dé")} : ${resume(e.faces)}.`;
       case "relance":
-        return `${estMoi(q) ? "Tu relances" : "Bō relance"} un dé : ${ico(e.avant)} devient ${ico(e.apres)}.`;
+        return `${estMoi(q) ? "Tu relances" : `${p.joueurs[q].nom} relance`} un dé : ${ico(e.avant)} devient ${ico(e.apres)}.`;
       case "don":
         if (e.via === "ombrelle") return "";
         if (estMoi(e.src)) return `Tu donnes un dé à ${nomDe(e.cible)}.`;
@@ -106,22 +109,22 @@
           ? `Tu ouvres ton Ombrelle ☂️ : le dé repart chez ${nomDe(e.vers)}.`
           : `${p.joueurs[q].nom} ouvre une Ombrelle ☂️ et renvoie le dé à ${nomDe(e.vers)} !`;
       case "refus":
-        return `${estMoi(q) ? "Tu refuses" : "Taro refuse"} le dé : il ${e.vers != null ? `repart chez ${nomDe(e.vers)}` : "reste au panier"} (encore ${pluriel(e.reste, "refus")}).`;
+        return `${estMoi(q) ? "Tu refuses" : `${p.joueurs[q].nom} refuse`} le dé : il ${e.vers != null ? `repart chez ${nomDe(e.vers)}` : "reste au panier"} (encore ${pluriel(e.reste, "refus")}).`;
       case "panier_prend":
         return estMoi(q) ? "Tu prends 1 dé dans le panier." : `${p.joueurs[q].nom} prend 1 dé dans le panier.`;
       case "pioche":
-        if (e.yuzu) return `Pouvoir de Yuzu : ${estMoi(q) ? "tu pioches" : "elle pioche"} 1 carte de plus.`;
-        if (e.goda) return `Pouvoir de Gōda : ${estMoi(q) ? "tu regardes" : "il regarde"} la carte du dessus et ${e.garde ? (estMoi(q) ? "la gardes" : "la garde") : (estMoi(q) ? "prends la suivante" : "prend la suivante")}.`;
+        if (e.yuzu) return `Pouvoir de Yuzu : ${estMoi(q) ? "tu pioches" : `${ilElle(q, "elle")} pioche`} 1 carte de plus.`;
+        if (e.goda) return `Pouvoir de Gōda : ${estMoi(q) ? "tu regardes" : `${ilElle(q, "il")} regarde`} la carte du dessus et ${e.garde ? (estMoi(q) ? "la gardes" : "la garde") : (estMoi(q) ? "prends la suivante" : "prend la suivante")}.`;
         return `${Nom(q)} ${estMoi(q) ? "pioches" : "pioche"} ${pluriel(e.n, "carte")}.`;
       case "carte":
         return texteCarte(e);
       case "grignoter":
         return `${Nom(q)} ${estMoi(q) ? "grignotes" : "grignote"} 3 ${ico("fromage")} : 1 dé retourne au panier.`;
       case "momo":
-        return `${estMoi(q) ? "Tu prends" : "Momo prend"} ${CARTES[e.prise].nom} dans la défausse.`;
+        return `${estMoi(q) ? "Tu prends" : `${p.joueurs[q].nom} prend`} ${CARTES[e.prise].nom} dans la défausse.`;
       case "vol": {
         const quoi = estMoi(q) || estMoi(e.cible) ? ` : ${CARTES[e.carte].icone} ${CARTES[e.carte].nom}` : " une carte";
-        if (e.kiko) return estMoi(q) ? `Pouvoir de Kiko : tu prends ${CARTES[e.carte].nom} à ${nomDe(e.cible)}.` : `Pouvoir de Kiko : elle prend une carte à ${nomDe(e.cible)}${estMoi(e.cible) ? quoi : ""}.`;
+        if (e.kiko) return estMoi(q) ? `Pouvoir de Kiko : tu prends ${CARTES[e.carte].nom} à ${nomDe(e.cible)}.` : `Pouvoir de Kiko : ${ilElle(q, "elle")} prend une carte à ${nomDe(e.cible)}${estMoi(e.cible) ? quoi : ""}.`;
         if (estMoi(q)) return `Tu voles une carte à ${nomDe(e.cible)}${quoi}.`;
         if (estMoi(e.cible)) return `${p.joueurs[q].nom} te vole une carte${quoi}.`;
         return `${p.joueurs[q].nom} vole une carte à ${nomDe(e.cible)}.`;
@@ -388,7 +391,7 @@
     const aide = etat.reglages.aide;
     if (!p) return "";
     if (!q) {
-      if (p.actif && p.actif !== j) return `Tour de ${p.actif.nom}. Regarde ce ${["kiko", "yuzu", "momo"].includes(p.actif.heros) ? "qu'elle" : "qu'il"} fait.`;
+      if (p.actif && p.actif !== j) return `Tour de ${p.actif.nom}. ${p.actif.pseudo && p.actif.humain ? "Regarde son jeu." : `Regarde ce ${["kiko", "yuzu", "momo"].includes(p.actif.heros) ? "qu'elle" : "qu'il"} fait.`}`;
       return "…";
     }
     switch (q.type) {
@@ -541,7 +544,7 @@
       const H = HEROS[j.heros];
       return `<button class="adv ${p.actif === j ? "actif" : ""} ${ciblable ? "ciblable" : ""} ${cs === "j" + j.idx ? "conseille" : ""}" data-act="${ciblable ? "cible" : "info"}" data-joueur="${j.idx}">
         <span class="tete"><img src="${tete(j.heros)}" alt="">${j.passe ? '<span class="badge dodo">💤</span>' : ""}${j.absent ? '<span class="badge-ia" title="Absent : l\'IA joue pour lui">IA</span>' : ""}</span>
-        <span class="a-nom">${H.nom}</span>${j.pseudo ? `<span class="a-pseudo">${echapper(j.pseudo)}</span>` : ""}
+        <span class="a-nom">${j.nom}</span>${j.pseudo && j.humain ? `<span class="a-pseudo">${H.nom}</span>` : ""}
         <span class="a-cpt"><span class="cpt-de">${SVG.de}<b>${j.des}</b></span><span class="cpt-carte">${SVG.dos}<b>${j.main.length}</b></span></span>
       </button>`;
     }).join("");
@@ -607,7 +610,7 @@
         ${pv ? `<button class="btn turquoise ${cs === "pouvoir" ? "conseille" : ""}" data-act="pouvoir">${pv.type === "kiko" ? "Voler une carte" : `Prendre la défausse <small>1 ${SVG.fromage}</small>`}</button>` : ""}
         <button class="btn ${rien ? "principal" : "secondaire"} ${cs === "fin" ? "conseille" : ""}" data-act="fin">Finir mon tour</button>`;
     } else {
-      boutons = `<span class="attente">${actif && actif !== moi ? `${HEROS[actif.heros].nom} joue…` : ""}</span>`;
+      boutons = `<span class="attente">${actif && actif !== moi ? `${actif.nom} joue…` : ""}</span>`;
     }
 
     const conseilDispo = q && etat.reglages.aide && !etat.conseil && etat.feuille !== feuilleQuestion;
@@ -752,7 +755,7 @@
     const etatPouvoir = j.heros === "taro" ? ` Il reste ${pluriel(j.refus, "refus")}.` : j.heros === "kiko" ? (j.pouvoirUtilise ? " Déjà utilisé." : " Pas encore utilisé.") : "";
     return `<div class="fiche">
       <img src="img/${H.image}.webp" alt="">
-      <div><h3>${moi ? "Toi : " : ""}${H.nom}, ${H.titre}</h3>
+      <div><h3>${moi ? "Toi : " : j.pseudo && j.humain ? `${j.nom} : ` : ""}${H.nom}, ${H.titre}</h3>
       <p class="niveau">${etoiles(H.niveau)}</p>
       <p><b>Pouvoir :</b> ${symboles(H.pouvoir)}${etatPouvoir}</p>
       ${moi ? "" : `<p><b>Style :</b> ${H.style}</p>`}
@@ -788,8 +791,8 @@
     const gagne = g === etat.moi;
     return `<div class="victoire ${gagne ? "gagne" : ""}">
       <img src="img/${H.image}.webp" alt="">
-      <h2>${gagne ? "Tu as gagné !" : `${H.nom} gagne !`}</h2>
-      <p>${gagne ? `Plus un seul dé en ${pluriel(p.manche, "manche")}. Bravo !` : `${H.nom} s'est débarrassé${["kiko", "yuzu", "momo"].includes(g.heros) ? "e" : ""} de tous ses dés en ${pluriel(p.manche, "manche")}. Il te restait ${pluriel(etat.moi.des, "dé")}.`}</p>
+      <h2>${gagne ? "Tu as gagné !" : `${g.nom} gagne !`}</h2>
+      <p>${gagne ? `Plus un seul dé en ${pluriel(p.manche, "manche")}. Bravo !` : `${g.nom} ${g.pseudo && g.humain ? `(${H.nom}) n'a plus aucun dé après` : `s'est débarrassé${["kiko", "yuzu", "momo"].includes(g.heros) ? "e" : ""} de tous ses dés en`} ${pluriel(p.manche, "manche")}. Il te restait ${pluriel(etat.moi.des, "dé")}.`}</p>
       ${etat.multi
         ? `<div class="pile-boutons"><button class="btn principal" data-act="retour-salon">${etat.multi.role === "hote" ? "Rejouer (retour au salon)" : "Retour au salon"}</button>
           <button class="btn secondaire" data-act="journal">Revoir le journal</button>
