@@ -13,7 +13,7 @@ Porteur du projet : Eric. Il répond en français et préfère le tutoiement. Il
 | Héros | Des **souris** anthropomorphes, rondes et dodues. Pas de chats. |
 | Rendu | **3D cinéma façon chibi** : grosse tête, petit corps dodu, costumes très détaillés, matières, lumière de film d'animation, décors riches en profondeur. Pas de vectoriel plat. |
 | Logo | Piste « soleil levant », variante **C1** : oreilles de souris derrière un soleil rouge, nom blanc et indigo (`art/logo_c1.webp`) |
-| Dés | 3 symboles : **fromage** ×3 (paie les cartes), **carte** ×1 (pioche), **dé offert** ×1 (donné à un adversaire) |
+| Dés | 3 symboles : **fromage** ×3 (paie les cartes), **carte** ×1 (pioche), **dé offert** ×2 (donné à un adversaire) ; la 2e face « dé offert » est une proposition des règles v1, à valider |
 
 La charte graphique complète est dans [`docs/CHARTE.md`](docs/CHARTE.md).
 
@@ -33,7 +33,7 @@ Logo : ne pas utiliser de soleil à rayons (rappel du drapeau impérial japonais
 | `goda_sage` | Sensei Gōda, le vieux sage | Regarde la prochaine carte | La plus forte, calcule tout |
 | `momo_the` | Momo, la marchande de thé | Échange une carte avec la défausse | Débutante, pour apprendre |
 
-Les pouvoirs sont des propositions à équilibrer quand on écrira les règles.
+Les pouvoirs ont été précisés et équilibrés dans [`docs/REGLES.md`](docs/REGLES.md) (règles v1, simulées par `outils/simulation.py`).
 
 ## Organisation du dépôt
 
@@ -41,7 +41,8 @@ Les pouvoirs sont des propositions à équilibrer quand on écrira les règles.
 - `.github/images/generer.py` : prompts et appels à Gemini. Chaque image est une entrée du dictionnaire `IMAGES`.
 - `.github/images/reference_style.png` et `reference_dodu.png` : les deux images de référence d'Eric (style uniquement).
 - `.github/workflows/images.yml` : génère les images manquantes à chaque push qui touche `.github/images/`, ou à la demande (Actions › Images Nezumi › Run workflow, avec une liste de noms pour en refaire certaines).
-- `docs/` : charte graphique et documents de conception.
+- `docs/` : charte graphique (`CHARTE.md`), règles du jeu (`REGLES.md`) et documents de conception.
+- `outils/simulation.py` : simulation d'équilibrage des règles (`python3 outils/simulation.py`). Toute modification des règles doit passer par lui.
 
 ## Générer ou refaire une image
 
