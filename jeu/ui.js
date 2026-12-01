@@ -518,6 +518,10 @@
       const restants = p.phase === "offerts" ? p.offertsRestants : 0;
       let offertVus = 0;
       const nOffert = p.faces.filter((f) => f === "offert").length;
+      // fromages déjà dépensés : grisés, dans l'ordre (en fin de tour, ceux qui restent sont perdus)
+      const nFromage = p.faces.filter((f) => f === "fromage").length;
+      const depenses = p.phase === "fin" ? nFromage : p.phase === "depense" ? Math.max(0, nFromage - p.fromages) : 0;
+      let fromagesVus = 0;
       plateau = p.faces.map((f, i) => {
         let cls = etat.roulement ? "roule" : "";
         if (f === "offert") {
@@ -526,6 +530,7 @@
           else if (p.phase === "offerts") cls += " a-donner";
         }
         if (f === "carte" && ["depense", "fin"].includes(p.phase)) cls += " utilise";
+        if (f === "fromage" && ++fromagesVus <= depenses) cls += " utilise";
         const boChoix = q && q.type === "bo";
         if (boChoix) cls += " choisissable";
         if (cs === "de" + i) cls += " conseille";
