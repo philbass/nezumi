@@ -1,0 +1,21 @@
+2026-12-01 11:33:51
+Modèles d'images disponibles : ['gemini-3-pro-image', 'gemini-3-pro-image-preview', 'gemini-2.5-flash-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-3.1-flash-image-preview']
+✓ kiko_ninja (gemini-3-pro-image)
+  → kiko_ninja.webp (768, 1376)
+✓ taro_sumo (gemini-3-pro-image)
+  → taro_sumo.webp (768, 1376)
+✓ yuzu_cheffe (gemini-3-pro-image)
+  → yuzu_cheffe.webp (768, 1376)
+✓ bo_vagabond (gemini-3-pro-image)
+  → bo_vagabond.webp (768, 1376)
+✓ goda_sage (gemini-3-pro-image)
+  → goda_sage.webp (768, 1376)
+✓ momo_the (gemini-3-pro-image)
+  → momo_the.webp (768, 1376)
+✓ fond_grenier (gemini-3-pro-image)
+  → fond_grenier.webp (768, 1376)
+✓ fond_jardin (gemini-3-pro-image)
+  → fond_jardin.webp (768, 1376)
+✓ fond_table (gemini-3-pro-image)
+  → fond_table.webp (768, 1376)
+
