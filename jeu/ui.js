@@ -464,7 +464,6 @@
         ${salonARejoindre() ? `<button class="btn turquoise" data-act="revenir">Revenir dans le salon ${salonARejoindre().code}</button>` : ""}
         <button class="btn secondaire" data-act="regles">Comment jouer</button>
       </div>
-      <p class="version">Prototype · règles v1.1 · solo ou entre amis</p>
     </section>`;
   }
 
