@@ -51,6 +51,7 @@
     journal: [],
     gen: 0, // numéro de partie : une partie abandonnée se fige
     roulement: false,
+    reactions: {}, // idx joueur → { r, debut, fin } ; finPartie : instant de la victoire
     regleIdx: 0,
     multi: null, // { role: "hote" | "invite", code, mode, hote | invite, salon, alerte }
     limite: null, // heure limite pour répondre (minuteur du multijoueur)
@@ -223,6 +224,7 @@
     etat.journal = [];
     etat.question = etat.conseil = etat.feuille = null;
     etat.partie = new Partie({ joueurs, ecouteur: (e) => ecouteur(e, gen) });
+    nouvellesReactions();
     etat.moi = etat.partie.joueurs[0];
     etat.ecran = "table";
     rendre();
@@ -246,7 +248,9 @@
       etat.roulement = false;
     }
     if (e.type === "carte") await montrerCarteJouee(e, texte, gen);
+    reactionsEvenement(e);
     await animer(e, gen);
+    reactionsApres(e);
     rendre();
     if (texte && e.type !== "debut_tour" && e.type !== "manche") toast(texte, estMoi(e.cible) && !humainAgit ? "alerte" : "");
     if (e.type === "debut_tour" && !estMoi(e.qui)) toast(texte, "tour");
@@ -327,6 +331,88 @@
       case "vol": return voler(e.cible, e.qui, dos);
       default: return;
     }
+  }
+
+
+  // ------------------------------------------------------------------ réactions des souris
+  // Chaque souris réagit à ce qui lui arrive : une pose dessinée (img/poses/) + un mouvement CSS + une bulle.
+  // Les réactions vivent dans etat.reactions (et non dans le DOM) pour survivre aux re-rendus :
+  // le mouvement reprend là où il en était grâce à un animation-delay négatif.
+  const POSES = ["reflechit", "content", "aie", "victoire", "defaite"];
+  const BULLES = { reflechit: "…", content: "♪", donne: "", aie: "!", victoire: "★", defaite: "", dort: "" };
+  const DUREES_REACTION = { content: 1500, donne: 700, aie: 1700 };
+  const posesChargees = new Set();
+  function prechargerPoses(joueurs) {
+    for (const j of joueurs) {
+      const im = HEROS[j.heros].image;
+      if (posesChargees.has(im)) continue;
+      posesChargees.add(im);
+      for (const pose of POSES) new Image().src = `img/poses/${im}_${pose}.webp`;
+    }
+  }
+  function reagir(idx, r) {
+    if (idx == null || !etat.partie || !etat.partie.joueurs[idx]) return;
+    const debut = Date.now();
+    etat.reactions[idx] = { r, debut, fin: debut + (DUREES_REACTION[r] || 1500) * Math.max(vitesse(), 0.6) };
+    const el = document.querySelector(`[data-joueur="${idx}"] .tete`);
+    if (el) el.outerHTML = htmlTete(etat.partie.joueurs[idx]);
+    clearTimeout(reagir.minuteurs[idx]);
+    reagir.minuteurs[idx] = setTimeout(() => {
+      const el2 = etat.partie && document.querySelector(`[data-joueur="${idx}"] .tete`);
+      if (el2 && etat.partie.joueurs[idx]) el2.outerHTML = htmlTete(etat.partie.joueurs[idx]);
+    }, etat.reactions[idx].fin - debut + 20);
+  }
+  reagir.minuteurs = {};
+  function nouvellesReactions() {
+    etat.reactions = {};
+    if (etat.partie) prechargerPoses(etat.partie.joueurs);
+  }
+  /** La réaction du moment : passagère (événement récent), sinon celle qui découle de l'état de la partie. */
+  function reactionDe(j) {
+    const p = etat.partie, now = Date.now();
+    if (p.gagnant) return { r: p.gagnant === j ? "victoire" : "defaite", debut: etat.reactions.finPartie || 0 };
+    const t = etat.reactions[j.idx];
+    if (t && now < t.fin) return t;
+    if (j.passe) return { r: "dort", debut: 0 };
+    if (p.actif === j && ["lancer", "offerts", "depense", "action"].includes(p.phase)) return { r: "reflechit", debut: 0 };
+    return { r: "", debut: 0 };
+  }
+  function htmlTete(j, bouton) {
+    const { r, debut } = reactionDe(j);
+    const im = HEROS[j.heros].image;
+    const pose = r === "donne" ? "content" : r;
+    const avecPose = POSES.includes(pose);
+    const delai = -((Date.now() - debut) % 600000);
+    const badges = `${j.passe ? '<span class="badge dodo">💤</span>' : ""}${j.absent ? '<span class="badge-ia" title="Absent : l\'IA joue pour lui">IA</span>' : ""}`;
+    const bulle = BULLES[r] ? `<span class="bulle">${BULLES[r]}</span>` : "";
+    const interieur = `<span class="cadre"><img src="${tete(j.heros)}" alt="">${avecPose ? `<img class="pose" src="img/poses/${im}_${pose}.webp" alt="" onerror="this.remove()">` : ""}</span>${bulle}${r === "dort" ? '<span class="zz">z</span><span class="zz z2">z</span>' : ""}${badges}`;
+    const cls = `tete ${r ? "r-" + r : ""}`;
+    const style = `style="--dt:${delai}ms"`;
+    return bouton
+      ? `<button class="${cls}" ${style} data-act="info" data-j="${j.idx}">${interieur}</button>`
+      : `<span class="${cls}" ${style}>${interieur}</span>`;
+  }
+  function reactionsEvenement(e) {
+    const p = etat.partie;
+    switch (e.type) {
+      case "don": reagir(e.src, "donne"); break;
+      case "ombrelle": reagir(e.qui, "content"); reagir(e.vers, "aie"); break;
+      case "refus": reagir(e.qui, "content"); if (e.vers != null) reagir(e.vers, "aie"); break;
+      case "panier_prend": reagir(e.qui, "aie"); break;
+      case "pioche": case "momo": reagir(e.qui, "content"); break;
+      case "vol": reagir(e.qui, "content"); reagir(e.cible, "aie"); break;
+      case "endormi": reagir(e.qui, "dort"); break;
+      case "victoire": etat.reactions.finPartie = Date.now(); break;
+      case "carte":
+        reagir(e.qui, "content");
+        if (e.cible != null && e.carte !== "baluchon") reagir(e.cible, "aie");
+        if (e.carte === "chat") p.adversaires(p.joueurs[e.qui]).forEach((a) => reagir(a.idx, "aie"));
+        break;
+    }
+  }
+  /** Après l'animation de vol d'un dé : celle qui le reçoit fait « aïe ». */
+  function reactionsApres(e) {
+    if (e.type === "don") reagir(e.cible, "aie");
   }
 
   // Bandeau d'annonce entre les adversaires et la table : il survit aux re-rendus jusqu'à expiration
@@ -542,7 +628,7 @@
       const ciblable = ciblage && q.options.includes(j.idx);
       const H = HEROS[j.heros];
       return `<button class="adv ${p.actif === j ? "actif" : ""} ${ciblable ? "ciblable" : ""} ${cs === "j" + j.idx ? "conseille" : ""}" data-act="${ciblable ? "cible" : "info"}" data-joueur="${j.idx}">
-        <span class="tete"><img src="${tete(j.heros)}" alt="">${j.passe ? '<span class="badge dodo">💤</span>' : ""}${j.absent ? '<span class="badge-ia" title="Absent : l\'IA joue pour lui">IA</span>' : ""}</span>
+        ${htmlTete(j)}
         <span class="a-nom">${j.nom}</span>${j.pseudo && j.humain ? `<span class="a-pseudo">${H.nom}</span>` : ""}
         <span class="a-cpt"><span class="cpt-de">${SVG.de}<b>${j.des}</b></span><span class="cpt-carte">${SVG.dos}<b>${j.main.length}</b></span></span>
       </button>`;
@@ -640,7 +726,7 @@
       </div>
       <div class="zone-moi ${actif === moi ? "actif" : ""}" data-joueur="${moi.idx}">
         <div class="moi-haut">
-          <button class="tete" data-act="info" data-j="${moi.idx}"><img src="${tete(moi.heros)}" alt="">${moi.passe ? '<span class="badge dodo">💤</span>' : ""}</button>
+          ${htmlTete(moi, true)}
           <div class="moi-info">
             <span class="moi-nom">Toi · ${Hm.nom}</span>
             <span class="mes-des">${petitsDes(moi.des)}</span>
@@ -789,7 +875,7 @@
     const H = HEROS[g.heros];
     const gagne = g === etat.moi;
     return `<div class="victoire ${gagne ? "gagne" : ""}">
-      <img src="img/${H.image}.webp" alt="">
+      <div class="v-souris"><img class="v-gagnant" src="img/poses/${H.image}_victoire.webp" alt="" onerror="this.onerror=null;this.src='img/${H.image}_tete.webp'">${gagne ? "" : `<img class="v-moi" src="img/poses/${HEROS[etat.moi.heros].image}_defaite.webp" alt="" onerror="this.remove()">`}</div>
       <h2>${gagne ? "Tu as gagné !" : `${g.nom} gagne !`}</h2>
       <p>${gagne ? `Plus un seul dé en ${pluriel(p.manche, "manche")}. Bravo !` : `${g.nom} ${g.pseudo && g.humain ? `(${H.nom}) n'a plus aucun dé après` : `s'est débarrassé${["kiko", "yuzu", "momo"].includes(g.heros) ? "e" : ""} de tous ses dés en`} ${pluriel(p.manche, "manche")}. Il te restait ${pluriel(etat.moi.des, "dé")}.`}</p>
       ${etat.multi
@@ -1064,6 +1150,7 @@
           if (!actuel()) return;
           etat.gen++;
           etat.partie = miroir;
+          nouvellesReactions();
           etat.moi = miroir.joueurs.find((j) => j.id === etat.id);
           etat.journal = [];
           etat.question = etat.conseil = etat.feuille = null;
@@ -1090,6 +1177,7 @@
           if (!actuel()) return;
           etat.gen++;
           etat.partie = miroir;
+          nouvellesReactions();
           etat.moi = miroir.joueurs.find((j) => j.id === etat.id);
           etat.question = etat.conseil = null;
           etat.feuille = miroir.gagnant ? feuilleVictoire : null;
@@ -1127,6 +1215,7 @@
     etat.journal = [];
     etat.question = etat.conseil = etat.feuille = null;
     etat.partie = res.partie;
+    nouvellesReactions();
     etat.moi = res.partie.joueurs[0];
     etat.ecran = "table";
     garderEcranAllume();
