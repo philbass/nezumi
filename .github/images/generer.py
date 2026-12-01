@@ -58,6 +58,32 @@ IMAGES = {
                    "cheese crumbs, small sake cups and a teapot on the edges, warm lantern light, vignette, the "
                    "center of the table is empty and clean for dice and cards.", "9:16"),
 }
+
+LOGO = ("Game logo for a cute mobile dice game called \"NEZUMI\" (Japanese for mouse). Spell the word NEZUMI exactly, "
+        "in capital letters, no other words except the optional Japanese kana ねずみ when asked. Stylized 3D render, glossy "
+        "and chunky, premium mobile game title style, same rendering quality as the FIRST reference image. "
+        "Main motif: a big bright red rising sun (Japanese rising sun disc). Centered, the whole logo fits with margin. ")
+LOGO_FOND = " Plain solid white background, no scenery, no watermark."
+IMAGES.update({
+    "logo_c1": (LOGO + "The red sun disc sits behind the word; two round mouse ears (grey fur, pink inside) peek out from "
+                "behind the top of the sun. The letters are thick, white with a deep indigo 3D extrusion and a thin gold edge. "
+                "Small kana ねずみ in white on the sun above the word." + LOGO_FOND, "1:1"),
+    "logo_c2": (LOGO + "A round red Japanese hanko seal style emblem: the red sun as a stamped seal with a cute mouse head "
+                "silhouette in white inside it, and the word NEZUMI below in bold black brush-like 3D letters with a red "
+                "shadow." + LOGO_FOND, "1:1"),
+    "logo_c3": (LOGO + "Classic rising sun with red and cream radiating rays fanning out behind, the word NEZUMI in carved "
+                "and lacquered wooden letters (warm wood with red lacquer edges), slightly arched." + LOGO_FOND, "1:1"),
+    "logo_c4": (LOGO + "Ukiyo-e inspired: a red sun over stylized indigo and white curling waves (Hokusai-like but cute and "
+                "rounded), the word NEZUMI in bold white 3D letters with indigo outline sitting on the waves; a little "
+                "cheese wedge replaces the dot of nothing, tucked at the end of the word." + LOGO_FOND, "1:1"),
+    "logo_c5": (LOGO + "The letter U of NEZUMI is shaped like a white game die seen from the front, and the letter M is "
+                "topped by two round mouse ears. Red sun disc behind the middle of the word, letters in glossy orange-to-red "
+                "gradient with a dark navy extrusion." + LOGO_FOND, "1:1"),
+    "logo_c6": (LOGO + "Mobile app icon, square with rounded corners filling the whole image: deep indigo background, a big "
+                "glossy red sun, and in front of it the head of a cute chubby black mouse ninja with a red headband and big "
+                "turquoise eyes; short word NEZUMI in white bold 3D letters along the bottom. No white background.", "1:1"),
+})
+
 REFS = {"fond": ["reference_style.png"], "": ["reference_style.png", "reference_dodu.png"]}
 
 journal = []
@@ -108,7 +134,7 @@ def main():
         raise SystemExit("Aucun modèle d'images accessible avec cette clé.")
     for nom in [n for n in IMAGES if n in demandes]:
         consigne, format_ = IMAGES[nom]
-        refs = [ICI / r for r in REFS["fond" if nom.startswith("fond") else ""]]
+        refs = [ICI / r for r in REFS["fond" if nom.startswith(("fond","logo")) else ""]]
         png = None
         for modele in dispo[:3]:
             for essai in range(2):
