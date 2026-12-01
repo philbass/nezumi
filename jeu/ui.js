@@ -72,7 +72,7 @@
     if (n("offert")) morceaux.push(`${n("offert")} ${ico("offert")}`);
     return morceaux.join(", ") || "rien";
   }
-  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+  const pluriel = (n, mot) => `${n} ${mot}${n > 1 && !mot.endsWith("s") ? "s" : ""}`;
 
   function decrire(e) {
     const p = etat.partie;
