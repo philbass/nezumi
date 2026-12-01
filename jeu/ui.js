@@ -106,8 +106,8 @@
         return `${p.joueurs[e.src].nom} donne un dé à ${p.joueurs[e.cible].nom}.`;
       case "ombrelle":
         return estMoi(q)
-          ? `Tu ouvres ton Ombrelle ☂️ : le dé repart chez ${nomDe(e.vers)}.`
-          : `${p.joueurs[q].nom} ouvre une Ombrelle ☂️ et renvoie le dé à ${nomDe(e.vers)} !`;
+          ? `Retour à l'envoyeur ☂️ : le dé repart chez ${nomDe(e.vers)}.`
+          : `${p.joueurs[q].nom} joue Retour à l'envoyeur ☂️ et renvoie le dé à ${nomDe(e.vers)} !`;
       case "refus":
         return `${estMoi(q) ? "Tu refuses" : `${p.joueurs[q].nom} refuse`} le dé : il ${e.vers != null ? `repart chez ${nomDe(e.vers)}` : "reste au panier"} (encore ${pluriel(e.reste, "refus")}).`;
       case "panier_prend":
@@ -130,7 +130,7 @@
         return `${p.joueurs[q].nom} vole une carte à ${nomDe(e.cible)}.`;
       }
       case "eventail":
-        return `Éventail : ${estMoi(q) ? "tu relances" : "relance de"} ${pluriel(e.faces.length, "fromage")}, résultat ${resume(e.faces)}.`;
+        return `Relance : ${estMoi(q) ? "tu relances" : "relance de"} ${pluriel(e.faces.length, "fromage")}, résultat ${resume(e.faces)}.`;
       case "defausse":
         return estMoi(q) ? `Tu défausses ${CARTES[e.carte].nom}.` : `${p.joueurs[q].nom} défausse une carte (trop de cartes).`;
       case "melange":
@@ -377,7 +377,7 @@
         if (r.type === "kiko") return { texte: "Utilise ton pouvoir : une main bien remplie t'attend.", cible: "pouvoir" };
         if (r.type === "momo") return { texte: "Utilise ton pouvoir : la carte de la défausse vaut bien 1 fromage.", cible: "pouvoir" };
         return { texte: "Rien d'utile à faire avec ce qu'il te reste : termine ton tour.", cible: "fin" };
-      case "ombrelle": return { texte: "Renvoie-le ! C'est à ça que sert l'Ombrelle.", cible: "oui" };
+      case "ombrelle": return { texte: "Renvoie-le ! C'est à ça que sert le Retour à l'envoyeur.", cible: "oui" };
       case "taro": return r ? { texte: "Refuse-le : un dé de moins à porter.", cible: "oui" } : { texte: "Garde ton refus pour plus tard.", cible: "non" };
       case "goda": return r ? { texte: `Garde ${CARTES[q.cartes[0]].nom}.`, cible: "oui" } : { texte: "Glisse-la sous la pioche et tente la suivante.", cible: "non" };
       case "kiko": return { texte: `Prends ${CARTES[q.cartes[r]].nom}.`, cible: "o" + r };
@@ -406,10 +406,10 @@
           offert: aide
             ? `${p.offertsRestants > 1 ? p.offertsRestants + " dés offerts" : "Un dé offert"} ${ico("offert")} : touche la souris qui le reçoit. Vise celle qui a le moins de dés.`
             : `Dé offert ${ico("offert")} : à qui le donnes-tu ?`,
-          baluchon: "Baluchon : touche la souris à qui tu donnes un dé.",
-          petard: "Pétard : touche la souris qui prend 1 dé dans le panier.",
+          baluchon: "Refile-dé : touche la souris à qui tu donnes un dé.",
+          petard: "Dé en plus : touche la souris qui prend 1 dé dans le panier.",
           sieste: "Sieste : touche la souris qui passera son prochain tour.",
-          lanterne: "Lanterne : touche la souris à qui tu voles une carte.",
+          lanterne: "Chapardage : touche la souris à qui tu voles une carte.",
           kiko: "Pouvoir de Kiko : touche la souris dont tu veux voir la main.",
         }[q.raison];
         return t;
@@ -500,21 +500,21 @@
     return `<div class="de f-${face} ${classes || ""}" ${attrs || ""}>${SVG[face]}</div>`;
   }
 
-  // Effet d'une carte en image (pictogramme) et en 2-3 mots, affichés sur chaque carte
+  // Effet d'une carte en image (pictogramme), affiché sur chaque carte sous son nom
   const D = () => `<i class="p-de">${SVG.de}</i>`, DOS = () => `<i class="p-de">${SVG.dos}</i>`, FRO = () => `<i class="p-de">${SVG.fromage}</i>`;
   const SOURIS = '<i class="p-souris">🐭</i>', PANIER = '<i class="p-panier">🧺</i>', F = '<i class="p-fl">→</i>';
   const EFFETS = {
-    onigiri: { picto: () => `${D()}${F}${PANIER}`, court: "tu jettes 1 dé" },
-    bento: { picto: () => `${D()}${D()}${F}${PANIER}`, court: "tu jettes 2 dés" },
-    baluchon: { picto: () => `${D()}${F}${SOURIS}`, court: "tu donnes 1 dé" },
-    petard: { picto: () => `${PANIER}${F}${D()}${SOURIS}`, court: "1 dé pour une souris" },
-    chat: { picto: () => `${PANIER}${F}${D()}<b>tous</b>`, court: "1 dé à chaque adversaire" },
-    sieste: { picto: () => `${SOURIS}<i class="p-fl">💤</i>`, court: "une souris passe son tour" },
-    lanterne: { picto: () => `${SOURIS}${DOS()}${F}<b>toi</b>`, court: "vole 1 carte" },
-    the: { picto: () => `<b>+</b>${DOS()}${DOS()}`, court: "pioche 2 cartes" },
-    eventail: { picto: () => `<i class="p-fl">↻</i>${FRO()}${FRO()}${FRO()}`, court: "relance 3 fromages" },
-    ombrelle: { picto: () => `${D()}<i class="p-fl">↩</i>${SOURIS}`, court: "renvoie un dé reçu" },
-    omamori: { picto: () => `<b>1</b>${D()}${F}${PANIER}`, court: "ton dernier dé : tu gagnes" },
+    onigiri: { picto: () => `${D()}${F}${PANIER}` },
+    bento: { picto: () => `${D()}${D()}${F}${PANIER}` },
+    baluchon: { picto: () => `${D()}${F}${SOURIS}` },
+    petard: { picto: () => `${PANIER}${F}${D()}${SOURIS}` },
+    chat: { picto: () => `${PANIER}${F}${D()}<b>tous</b>` },
+    sieste: { picto: () => `${SOURIS}<i class="p-fl">💤</i>` },
+    lanterne: { picto: () => `${SOURIS}${DOS()}${F}<b>toi</b>` },
+    the: { picto: () => `<b>+</b>${DOS()}${DOS()}` },
+    eventail: { picto: () => `<i class="p-fl">↻</i>${FRO()}${FRO()}${FRO()}` },
+    ombrelle: { picto: () => `${D()}<i class="p-fl">↩</i>${SOURIS}` },
+    omamori: { picto: () => `<b>1</b>${D()}${F}${PANIER}` },
   };
 
   function htmlCarte(id, o) {
@@ -522,8 +522,8 @@
     o = o || {};
     return `<button class="carte fam-${c.famille} ${o.jouable ? "jouable" : ""} ${o.conseil ? "conseille" : ""} ${o.petite ? "petite" : ""}" data-act="${o.act || "carte"}" data-i="${o.i != null ? o.i : ""}" data-id="${id}">
       <span class="c-cout">${c.reaction ? "☂" : c.cout}</span>${c.reaction ? "" : `<span class="c-fro">${SVG.fromage}</span>`}
-      <span class="c-ico">${c.icone}</span><span class="c-nom">${c.nom}</span>
-      <span class="c-picto">${EFFETS[id].picto()}</span><span class="c-court">${EFFETS[id].court}</span></button>`;
+      <span class="c-ill"><span class="c-ico">${c.icone}</span><span class="c-jp">${c.jp}</span></span><span class="c-nom">${c.nom}</span>
+      <span class="c-picto">${EFFETS[id].picto()}</span></button>`;
   }
 
   function petitsDes(n) {
@@ -667,9 +667,9 @@
     switch (q.type) {
       case "ombrelle":
         return `<h3>${p.joueurs[q.src].nom} te donne un dé !</h3>
-          <p>Tu as une <b>Ombrelle ☂️</b> : tu peux le lui renvoyer tout de suite.</p>
+          <p>Tu as un <b>Retour à l'envoyeur ☂️</b> : tu peux le lui renvoyer tout de suite.</p>
           <div class="pile-boutons"><button class="btn principal ${cs === "oui" ? "conseille" : ""}" data-act="option" data-v="1">☂️ Renvoyer le dé</button>
-          <button class="btn secondaire" data-act="option" data-v="0">Garder le dé et l'Ombrelle</button></div>${conseil}${chrono}`;
+          <button class="btn secondaire" data-act="option" data-v="0">Garder le dé et la carte</button></div>${conseil}${chrono}`;
       case "taro":
         return `<h3>${q.origine === "don" ? "On te donne un dé" : "Tu dois prendre un dé dans le panier"}</h3>
           <p>Pouvoir de Taro : refuse-le et il ${q.origine === "don" ? "repart chez celle ou celui qui te l'a donné" : "reste au panier"}. Il te reste <b>${pluriel(moi.refus, "refus")}</b> pour toute la partie.</p>
@@ -681,7 +681,7 @@
           <div class="pile-boutons"><button class="btn principal ${cs === "oui" ? "conseille" : ""}" data-act="option" data-v="1">Garder cette carte</button>
           <button class="btn secondaire ${cs === "non" ? "conseille" : ""}" data-act="option" data-v="0">Prendre la suivante</button></div>${conseil}${chrono}`;
       case "kiko":
-        return `<h3>Main de ${p.joueurs[q.cible].nom}</h3><p>Prends la carte de ton choix (un Omamori ne peut pas être volé).</p>${choixCartes(q.cartes)}${conseil}${chrono}`;
+        return `<h3>Main de ${p.joueurs[q.cible].nom}</h3><p>Prends la carte de ton choix (un Dernier dé ne peut pas être volé).</p>${choixCartes(q.cartes)}${conseil}${chrono}`;
       case "defausse":
         return `<h3>Trop de cartes</h3><p>Tu as ${moi.main.length} cartes, 6 au maximum. Touche une carte à défausser${q.trop > 1 ? ` (encore ${q.trop})` : ""}.</p>${choixCartes(moi.main)}${conseil}${chrono}`;
     }
@@ -713,7 +713,7 @@
   function htmlGrandeCarte(id) {
     const c = CARTES[id];
     return `<div class="grande-carte fam-${c.famille}"><span class="c-cout">${c.reaction ? "☂" : c.cout}</span>${c.reaction ? "" : `<span class="c-fro">${SVG.fromage}</span>`}
-      <span class="c-ico">${c.icone}</span><span class="c-nom">${c.nom}</span><span class="c-fam">${FAMILLES[c.famille]}</span>
+      <span class="c-ill"><span class="c-ico">${c.icone}</span><span class="c-jp">${c.jp} <span lang="ja">${c.kana}</span></span></span><span class="c-nom">${c.nom}</span><span class="c-fam">${FAMILLES[c.famille]}</span>
       <span class="c-picto">${EFFETS[id].picto()}</span><span class="c-txt">${c.texte}</span></div>`;
   }
 
@@ -728,20 +728,20 @@
     switch (id) {
       case "onigiri": return `Un de tes dés part dans le panier : tu passes de <b>${n} à ${Math.max(0, n - 1)} ${n - 1 > 1 ? "dés" : "dé"}</b>.${n === 1 ? " Plus de dé : tu gagnes !" : ""}`;
       case "bento": return `Deux de tes dés partent dans le panier : tu passes de <b>${n} à ${Math.max(0, n - 2)} ${n - 2 > 1 ? "dés" : "dé"}</b>.${n <= 2 ? " Plus de dé : tu gagnes !" : ""}`;
-      case "baluchon": return `Tu choisis une souris et tu lui donnes un de tes dés : tu passes de <b>${n} à ${n - 1}</b>, elle en a un de plus. Attention, si elle a une Ombrelle, elle peut te le renvoyer.${conseilMeneur}`;
+      case "baluchon": return `Tu choisis une souris et tu lui donnes un de tes dés : tu passes de <b>${n} à ${n - 1}</b>, elle en a un de plus. Attention, si elle a un Retour à l'envoyeur, elle peut te le renvoyer.${conseilMeneur}`;
       case "petard": return `Tu choisis une souris : elle prend <b>1 dé dans le panier</b> et s'éloigne de la victoire. Toi, tu ne bouges pas.${conseilMeneur}`;
       case "chat": return `${advs.length ? advs.map((a) => a.nom).join(", ") : "Chaque adversaire"} : chacun prend <b>1 dé dans le panier</b>. La carte la plus chère, mais elle ralentit tout le monde d'un coup.`;
       case "sieste": return `Tu choisis une souris : à son prochain tour, elle <b>ne lance pas ses dés</b> et ne fait rien.${conseilMeneur}`;
-      case "lanterne": return "Tu choisis une souris et tu lui prends <b>une carte au hasard</b> (jamais un Omamori). Elle va dans ta main.";
+      case "lanterne": return "Tu choisis une souris et tu lui prends <b>une carte au hasard</b> (jamais un Dernier dé). Elle va dans ta main.";
       case "the": return "Tu pioches <b>2 cartes</b>. Utile quand tu n'as rien de bon en main.";
       case "eventail": {
         const k = p ? Math.min(3, Math.max(0, p.fromages - 1)) : 3;
         return `Tu relances <b>${pluriel(k, "fromage")}</b> pas encore dépensés. Selon les nouvelles faces : ${ico("offert")} tu donnes le dé, ${ico("carte")} tu pioches, ${ico("fromage")} tu as encore de quoi payer. Un pari pour tenter des dés offerts.`;
       }
       case "omamori": return p && n > 1
-        ? `Le porte-bonheur de la fin : gratuite, elle ne se joue que quand il ne te reste <b>qu'un seul dé</b>. Tu le jettes au panier et tu gagnes, l'Ombrelle ne peut rien contre elle, et personne ne peut te la voler. Tu as encore ${n} dés : garde-la.`
-        : "Le porte-bonheur de la fin : gratuite, elle ne se joue que quand il ne te reste <b>qu'un seul dé</b>. Tu le jettes au panier et tu gagnes, l'Ombrelle ne peut rien contre elle, et personne ne peut te la voler.";
-      case "ombrelle": return "Elle ne se joue pas pendant ton tour. Quand une souris <b>te donne un dé</b> (dé offert ou Baluchon), le jeu te propose de le lui renvoyer.";
+        ? `Le porte-bonheur de la fin : gratuite, elle ne se joue que quand il ne te reste <b>qu'un seul dé</b>. Tu le jettes au panier et tu gagnes, le Retour à l'envoyeur ne peut rien contre elle, et personne ne peut te la voler. Tu as encore ${n} dés : garde-la.`
+        : "Le porte-bonheur de la fin : gratuite, elle ne se joue que quand il ne te reste <b>qu'un seul dé</b>. Tu le jettes au panier et tu gagnes, le Retour à l'envoyeur ne peut rien contre elle, et personne ne peut te la voler.";
+      case "ombrelle": return "Elle ne se joue pas pendant ton tour. Quand une souris <b>te donne un dé</b> (dé offert ou Refile-dé), le jeu te propose de le lui renvoyer.";
     }
     return "";
   }
@@ -830,10 +830,10 @@
     {
       titre: "Les cartes",
       corps: () => `<p>Trois familles :</p>
-        <ul class="puces"><li class="fam-delester"><b>Se délester</b> : Onigiri, Bentō, Baluchon, Omamori. Tu te débarrasses de dés.</li>
-        <li class="fam-gener"><b>Gêner</b> : Pétard, L'ombre du chat, Sieste, Lanterne. Tu ralentis la souris en tête.</li>
-        <li class="fam-organiser"><b>S'organiser</b> : Thé vert, Éventail, Ombrelle.</li></ul>
-        <p><b>L'Ombrelle ☂️</b> est spéciale : quand une souris te donne un dé, tu peux le lui renvoyer, même hors de ton tour. Le jeu te la propose au bon moment.</p>`,
+        <ul class="puces"><li class="fam-delester"><b>Se délester</b> : Croque-dé, Double croque, Refile-dé, Dernier dé. Tu te débarrasses de dés.</li>
+        <li class="fam-gener"><b>Gêner</b> : Dé en plus, Alerte au chat, Sieste, Chapardage. Tu ralentis la souris en tête.</li>
+        <li class="fam-organiser"><b>S'organiser</b> : Double pioche, Relance, Retour à l'envoyeur.</li></ul>
+        <p><b>Le Retour à l'envoyeur ☂️</b> est spécial : quand une souris te donne un dé, tu peux le lui renvoyer, même hors de ton tour. Le jeu te la propose au bon moment.</p>`,
     },
     {
       titre: "Les 11 cartes",
@@ -846,8 +846,8 @@
     {
       titre: "Astuces pour commencer",
       corps: () => `<ul class="puces"><li>Donne tes dés offerts à la souris qui a <b>le moins de dés</b> : c'est elle qui va gagner.</li>
-        <li>Les cartes qui jettent des dés au panier (Onigiri, Bentō) sont les plus utiles.</li>
-        <li>Garde une <b>Ombrelle</b> : elle peut empêcher une souris de gagner en lui renvoyant son dernier dé.</li>
+        <li>Les cartes qui jettent des dés au panier (Croque-dé, Double croque) sont les plus utiles.</li>
+        <li>Garde un <b>Retour à l'envoyeur</b> : il peut empêcher une souris de gagner en lui renvoyant son dernier dé.</li>
         <li>Pendant la partie, le bouton <b>💡 Conseil</b> te dit ce que jouerait une souris expérimentée.</li>
         <li>Touche une carte ou une souris pour lire ce qu'elle fait.</li></ul>`,
     },
@@ -912,7 +912,7 @@
       case "quitter": etat.gen++; etat.partie = null; etat.question = null; etat.feuille = null; etat.ecran = "accueil"; break;
       case "menu": etat.feuille = feuilleMenu; break;
       case "journal": etat.feuille = feuilleJournal; break;
-      case "info-panier": etat.feuille = feuilleTexte("🧺 Le panier", "Des dés qui ne sont à personne. Onigiri, Bentō et Omamori y jettent tes dés : c'est la meilleure façon de t'en débarrasser. Le Pétard et L'ombre du chat obligent une souris à en reprendre. Le panier ne se vide jamais."); break;
+      case "info-panier": etat.feuille = feuilleTexte("🧺 Le panier", "Des dés qui ne sont à personne. Croque-dé, Double croque et Dernier dé y jettent tes dés : c'est la meilleure façon de t'en débarrasser. Dé en plus et Alerte au chat obligent une souris à en reprendre. Le panier ne se vide jamais."); break;
       case "info-pioche": {
         const p = etat.partie, d = p.defausse[p.defausse.length - 1];
         etat.feuille = feuilleTexte("La pioche", `${pluriel(p.pioche.length, "carte")} dans la pioche, ${pluriel(p.defausse.length, "carte")} dans la défausse${d ? ` (dessus : ${CARTES[d].icone} ${CARTES[d].nom})` : ""}. Quand la pioche est vide, on mélange la défausse.`);
