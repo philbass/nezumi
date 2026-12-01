@@ -1,5 +1,5 @@
 // Fait jouer des parties entre souris IA avec le moteur JavaScript et compare aux chiffres
-// Règles v1.1 (7 dés, Omamori) : durée moyenne ≈ 7,0 / 6,3 / 5,8 / 5,4 manches à 2 / 3 / 4 / 6 joueurs.
+// Essai v1.1 (7 dés, Omamori, sans Grignoter) : durée moyenne ≈ 7,7 / 6,9 / 6,2 / 5,8 manches à 2 / 3 / 4 / 6 joueurs.
 // (Règles v1 de outils/simulation.py, 5 dés sans Omamori : 8,6 / 8,1 / 7,6 / 6,9.)
 //   node jeu/tests/simulation.js [parties]
 require("../moteur.js");

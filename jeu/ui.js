@@ -393,7 +393,7 @@
         const jouables = q.actions.filter((a) => a.type !== "fin").length;
         if (!jouables) return f ? `Il te reste ${f} ${ico("fromage")} mais rien à acheter : termine ton tour.` : `Plus de ${ico("fromage")} : termine ton tour.`;
         return aide
-          ? `Tu as ${f} ${ico("fromage")} à dépenser : touche une carte qui brille, ou Grignote (3 ${ico("fromage")} = 1 dé au panier).`
+          ? `Tu as ${f} ${ico("fromage")} à dépenser : touche une carte qui brille pour la jouer.${REGLES.grignoter ? ` Ou Grignote (${REGLES.grignoter} ${ico("fromage")} = 1 dé au panier).` : ""}`
           : `${f} ${ico("fromage")} à dépenser.`;
       }
       default:
@@ -567,7 +567,7 @@
       const gr = q.actions.some((a) => a.type === "grignoter");
       const pv = q.actions.find((a) => a.type === "kiko" || a.type === "momo");
       const rien = q.actions.length === 1;
-      boutons = `<button class="btn ${gr ? "jaune" : "secondaire"} ${cs === "grignoter" ? "conseille" : ""}" data-act="grignoter" ${gr ? "" : "disabled"}>Grignoter <small>3 ${SVG.fromage}</small></button>
+      boutons = `${REGLES.grignoter ? `<button class="btn ${gr ? "jaune" : "secondaire"} ${cs === "grignoter" ? "conseille" : ""}" data-act="grignoter" ${gr ? "" : "disabled"}>Grignoter <small>${REGLES.grignoter} ${SVG.fromage}</small></button>` : ""}
         ${pv ? `<button class="btn turquoise ${cs === "pouvoir" ? "conseille" : ""}" data-act="pouvoir">${pv.type === "kiko" ? "Voler une carte" : `Échanger <small>1 ${SVG.fromage}</small>`}</button>` : ""}
         <button class="btn ${rien ? "principal" : "secondaire"} ${cs === "fin" ? "conseille" : ""}" data-act="fin">Finir mon tour</button>`;
     } else {
@@ -779,7 +779,7 @@
       titre: "Dépense tes fromages",
       corps: () => `<p>Additionne tes ${ico("fromage")}. Avec ce budget, dans l'ordre que tu veux :</p>
         <ul class="puces"><li><b>Joue des cartes</b> de ta main : leur prix est le chiffre rouge.</li>
-        <li><b>Grignote</b> (une fois par tour) : 3 ${ico("fromage")} pour jeter 1 de tes dés dans le <b>panier</b>.</li></ul>
+        ${REGLES.grignoter ? `<li><b>Grignote</b> (une fois par tour) : ${REGLES.grignoter} ${ico("fromage")} pour jeter 1 de tes dés dans le <b>panier</b>.</li>` : ""}</ul>
         <p>Les fromages que tu ne dépenses pas sont <b>perdus</b> à la fin du tour.</p>
         <p class="note">Le panier, au milieu de la table, contient des dés qui ne sont à personne. Y jeter un dé, c'est s'en débarrasser pour de bon.</p>`,
     },
@@ -867,7 +867,7 @@
       case "quitter": etat.gen++; etat.partie = null; etat.question = null; etat.feuille = null; etat.ecran = "accueil"; break;
       case "menu": etat.feuille = feuilleMenu; break;
       case "journal": etat.feuille = feuilleJournal; break;
-      case "info-panier": etat.feuille = feuilleTexte("🧺 Le panier", "Des dés qui ne sont à personne. Onigiri, Bentō et Grignoter y jettent tes dés : c'est la meilleure façon de t'en débarrasser. Le Pétard et L'ombre du chat obligent une souris à en reprendre. Le panier ne se vide jamais."); break;
+      case "info-panier": etat.feuille = feuilleTexte("🧺 Le panier", "Des dés qui ne sont à personne. Onigiri, Bentō et Omamori y jettent tes dés : c'est la meilleure façon de t'en débarrasser. Le Pétard et L'ombre du chat obligent une souris à en reprendre. Le panier ne se vide jamais."); break;
       case "info-pioche": {
         const p = etat.partie, d = p.defausse[p.defausse.length - 1];
         etat.feuille = feuilleTexte("La pioche", `${pluriel(p.pioche.length, "carte")} dans la pioche, ${pluriel(p.defausse.length, "carte")} dans la défausse${d ? ` (dessus : ${CARTES[d].icone} ${CARTES[d].nom})` : ""}. Quand la pioche est vide, on mélange la défausse.`);

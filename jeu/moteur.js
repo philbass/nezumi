@@ -18,7 +18,7 @@
     desDepart: 7, // v1.1 : 7 au lieu de 5, pour compenser l'Omamori qui raccourcit la fin
     mainDepart: 2,
     mainMax: 6,
-    grignoter: 3, // fromages pour remettre 1 dé dans le panier, une fois par tour
+    grignoter: 0, // fromages pour remettre 1 dé dans le panier, une fois par tour (0 = pas de Grignoter ; v1 : 3)
     omamoriMax: 1, // l'Omamori ne se joue que si tu as au plus ce nombre de dés
     faces: ["fromage", "fromage", "fromage", "carte", "offert", "offert"],
     taroRefus: 2,
@@ -334,7 +334,7 @@
         vues.add(id);
         if (this.peutJouer(j, id).ok) liste.push({ type: "carte", carte: id, index });
       });
-      if (!this.grignote && this.fromages >= REGLES.grignoter) liste.push({ type: "grignoter" });
+      if (REGLES.grignoter && !this.grignote && this.fromages >= REGLES.grignoter) liste.push({ type: "grignoter" });
       if (this.peutMomo(j)) liste.push({ type: "momo" });
       if (this.peutKiko(j)) liste.push({ type: "kiko" });
       liste.push({ type: "fin" });
@@ -351,7 +351,7 @@
 
     async executer(j, a) {
       if (a.type === "grignoter") {
-        if (this.grignote || this.fromages < REGLES.grignoter) return;
+        if (!REGLES.grignoter || this.grignote || this.fromages < REGLES.grignoter) return;
         this.grignote = true;
         this.fromages -= REGLES.grignoter;
         j.des -= 1;
