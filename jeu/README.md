@@ -1,15 +1,17 @@
-# Prototype Nezumi (solo contre l'IA)
+# Prototype Nezumi (solo contre l'IA ou entre amis)
 
-Petite web app sans installation ni compilation : on ouvre `index.html` sur un téléphone et on joue contre 1 à 5 souris IA.
+Petite web app sans installation ni compilation : on ouvre `index.html` sur un téléphone et on joue contre 1 à 5 souris IA, ou entre amis, chacun sur son téléphone (voir [`docs/MULTIJOUEUR.md`](../docs/MULTIJOUEUR.md)).
 Règles : version 1 de [`docs/REGLES.md`](../docs/REGLES.md).
 
 | Fichier | Rôle |
 |---|---|
 | `moteur.js` | Les règles, sans aucun affichage. Il annonce ce qui se passe (événements) et pose des questions aux joueurs (décisions). C'est la partie à reprendre telle quelle pour le multijoueur, ou à transposer dans Unity / Godot. |
+| `reseau.js`, `config.js`, `vendor/` | Le multijoueur en ligne : salon à code, hôte qui fait tourner le moteur, invités, minuteur, reprise après coupure. Configuration Firebase dans `config.js`. |
 | `ia.js` | Les souris IA : l'IA de `outils/simulation.py`, colorée par le style de chaque souris. Elle sert aussi au bouton 💡 Conseil. |
 | `ui.js`, `style.css`, `index.html` | L'interface : accueil, choix des souris, table de jeu, « Comment jouer », aides. |
 | `img/` | Images allégées tirées de `art/` par `outils/preparer_images_jeu.py`. |
 | `tests/simulation.js` | Fait jouer des milliers de parties IA contre IA et vérifie qu'on retrouve les durées de la simulation Python. |
+| `tests/reseau.js` | Fait jouer des parties multijoueur complètes (hôte, 2 invités, IA) sur un faux réseau avec coupures. |
 
 ## Jouer en local
 
@@ -22,6 +24,7 @@ puis ouvrir http://localhost:8000 (ou l'adresse de l'ordinateur depuis le télé
 
 ```
 node jeu/tests/simulation.js 2000
+node jeu/tests/reseau.js 20
 ```
 Durées attendues (règles v1.1 : 7 dés, Omamori, sans Grignoter) : environ 7,7 / 6,9 / 6,2 / 5,8 manches à 2 / 3 / 4 / 6 joueurs.
 

@@ -44,6 +44,7 @@ Les pouvoirs ont été précisés et équilibrés dans [`docs/REGLES.md`](docs/R
 - `docs/` : charte graphique (`CHARTE.md`), règles du jeu (`REGLES.md`) et documents de conception.
 - `outils/simulation.py` : simulation d'équilibrage des règles (`python3 outils/simulation.py`). Toute modification des règles doit passer par lui.
 - `jeu/` : prototype jouable (web app, solo contre l'IA). `moteur.js` contient les règles sans affichage, `ia.js` les souris IA, `ui.js` l'interface. Voir `jeu/README.md`. Le moteur et `outils/simulation.py` doivent appliquer les mêmes règles.
+- `jeu/reseau.js` : multijoueur en ligne (hôte qui fait autorité, Firebase Realtime Database, projet Firebase séparé « nezumi »). Voir `docs/MULTIJOUEUR.md`. Règles de la base dans `firebase/regles.json`.
 - `outils/preparer_images_jeu.py` : refait les images allégées de `jeu/img/` à partir de `art/`.
 
 ## Générer ou refaire une image
