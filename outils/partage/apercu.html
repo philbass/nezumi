@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aperçu de partage Nezumi</title>
+<!-- Gabarit de l'image d'aperçu (1200×630) affichée quand on partage le lien du jeu.
+     Rendu par outils/partage/generer.js → jeu/img/partage.jpg -->
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #2B2F66; }
+  .carte { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+  .fond { position: absolute; inset: 0; background: url(../../art/fond_grenier.webp) center 62% / 1200px auto no-repeat; filter: saturate(1.1); }
+  .voile { position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 55% at 50% 34%, rgba(43,47,102,0) 0%, rgba(43,47,102,.35) 60%, rgba(26,28,64,.8) 100%),
+                linear-gradient(180deg, rgba(26,28,64,.15) 0%, rgba(26,28,64,0) 40%, rgba(26,28,64,.92) 78%, #1a1c40 100%); }
+  .logo { position: absolute; left: 50%; top: 8px; width: 470px; transform: translateX(-50%);
+    filter: drop-shadow(0 10px 24px rgba(0,0,0,.55)); }
+  .accroche { position: absolute; left: 0; right: 0; top: 330px; text-align: center; color: #FFF4E2;
+    font: 800 40px/1.15 "M PLUS Rounded 1c", sans-serif; letter-spacing: .2px; text-shadow: 0 3px 12px rgba(0,0,0,.7); }
+  .accroche b { color: #FFC36B; font-weight: 800; }
+  .heros { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; gap: 22px; }
+  .tete { width: 150px; height: 150px; border-radius: 50%; border: 6px solid #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,.55), 0 0 0 3px #E8B04B;
+    background-repeat: no-repeat; background-size: 187.5px auto; }
+</style>
+</head>
+<body>
+<div class="carte">
+  <div class="fond"></div>
+  <div class="voile"></div>
+  <img class="logo" src="../../jeu/img/logo.webp" alt="">
+  <p class="accroche">Lance tes dés, <b>refile-les</b> aux autres souris,<br>joue tes cartes : le premier sans dés gagne !</p>
+  <div class="heros" id="heros"></div>
+</div>
+<script>
+  // même cadrage que outils/preparer_images_jeu.py : carré de 80 % de la largeur, centré sur la tête
+  const HEROS = { kiko_ninja: .33, taro_sumo: .32, yuzu_cheffe: .32, bo_vagabond: .41, goda_sage: .35, momo_the: .34 };
+  const D = 138, L = D / 0.8, H = L * 1376 / 768; // diamètre intérieur, largeur et hauteur de l'image source
+  for (const [h, cy] of Object.entries(HEROS)) {
+    const d = document.createElement("div");
+    d.className = "tete";
+    d.style.backgroundImage = `url(../../art/${h}.webp)`;
+    d.style.backgroundSize = `${L}px auto`;
+    d.style.backgroundPosition = `${-(L - D) / 2}px ${-(cy * H - D / 2)}px`;
+    document.getElementById("heros").appendChild(d);
+  }
+</script>
+</body>
+</html>
