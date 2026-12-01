@@ -43,6 +43,8 @@ Les pouvoirs ont été précisés et équilibrés dans [`docs/REGLES.md`](docs/R
 - `.github/workflows/images.yml` : génère les images manquantes à chaque push qui touche `.github/images/`, ou à la demande (Actions › Images Nezumi › Run workflow, avec une liste de noms pour en refaire certaines).
 - `docs/` : charte graphique (`CHARTE.md`), règles du jeu (`REGLES.md`) et documents de conception.
 - `outils/simulation.py` : simulation d'équilibrage des règles (`python3 outils/simulation.py`). Toute modification des règles doit passer par lui.
+- `jeu/` : prototype jouable (web app, solo contre l'IA). `moteur.js` contient les règles sans affichage, `ia.js` les souris IA, `ui.js` l'interface. Voir `jeu/README.md`. Le moteur et `outils/simulation.py` doivent appliquer les mêmes règles.
+- `outils/preparer_images_jeu.py` : refait les images allégées de `jeu/img/` à partir de `art/`.
 
 ## Générer ou refaire une image
 
