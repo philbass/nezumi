@@ -114,6 +114,7 @@
       this.limiteTour = {};
       this.partie = null;
       transport.surMessage((m) => this.recevoir(m));
+      if (transport.surErreur) transport.surErreur((e) => this.ui.erreur && this.ui.erreur(e));
       this.veille = setInterval(() => this.surveiller(), 2000);
       this.dernierSalon = 0;
       this.diffuserSalon();
@@ -425,6 +426,7 @@
       this.vuHote = Date.now();
       this.hotePresent = true;
       transport.surMessage((m) => this.recevoir(m));
+      if (transport.surErreur) transport.surErreur((e) => { this.arreter(); if (this.ui.erreur) this.ui.erreur(e); });
       if (transport.surConnexion) transport.surConnexion((ok) => { if (ok) this.bonjour(); });
       this.bonjour();
       this.minuterie = setInterval(() => this.battre(), PING);
@@ -619,10 +621,11 @@
       const decalage = (await db.ref(".info/serverTimeOffset").once("value")).val() || 0;
       const requete = ref.orderByKey().startAt(cleInstant(Date.now() + decalage - 3000));
       let recevoir = () => {};
+      let erreur = (e) => console.error("Firebase :", e);
       requete.on("child_added", (s) => {
         const v = s.val();
         try { recevoir(JSON.parse(v.j)); } catch (e) { /* message illisible */ }
-      });
+      }, (e) => erreur(e)); // lecture refusée (règles de la base pas publiées…)
       let surCx = null, premier = true;
       const cx = db.ref(".info/connected");
       const suivi = (s) => {
@@ -631,8 +634,9 @@
       };
       cx.on("value", suivi);
       return {
-        envoyer(m) { ref.push({ j: JSON.stringify(m), t: fb.database.ServerValue.TIMESTAMP }); },
+        envoyer(m) { ref.push({ j: JSON.stringify(m), t: fb.database.ServerValue.TIMESTAMP }).catch((e) => erreur(e)); },
         surMessage(fn) { recevoir = fn; },
+        surErreur(fn) { erreur = fn; },
         surConnexion(fn) { surCx = fn; },
         fermer(effacer) {
           requete.off();
