@@ -84,6 +84,26 @@ IMAGES.update({
                 "turquoise eyes; short word NEZUMI in white bold 3D letters along the bottom. No white background.", "1:1"),
 })
 
+# Poses (expressions) des héros pour les animations en jeu : même souris, même costume, en buste.
+# Chaque pose prend l'image du héros comme référence de personnage (troisième référence).
+POSE = ("The THIRD reference image shows the exact character to draw: keep the SAME mouse, same fur color, same face, "
+        "same costume, accessories and colors, same 3D rendering. Only the pose and the facial expression change. "
+        "Head and upper body, the head large and centered in the upper middle of the frame, facing the viewer, "
+        "background: the same setting as the third image, softly blurred. Square portrait for a round game avatar. "
+        "No text, no logo, no watermark, no UI, no speech bubble. ")
+POSES = {
+    "reflechit": "Thinking hard: one paw on the chin, eyes looking up to the side, mouth slightly pursed, one ear tilted.",
+    "content": "Delighted: big open-mouth laugh, eyes squeezed happily, both paws raised at shoulder height, cheeks blushing.",
+    "aie": "Dismayed and surprised: ears pulled back, eyes wide open, small sweat drop on the forehead, paws up defensively, tiny worried mouth.",
+    "victoire": "Triumphant victory: both arms raised high, huge proud grin, eyes sparkling, a few confetti and cherry petals in the air.",
+    "defaite": "Sad defeat: ears drooping, eyes teary and looking down, small pout, shoulders slumped, holding the paws together.",
+}
+REF_HEROS = {}
+for h in ["kiko_ninja", "taro_sumo"]:
+    for pose, texte in POSES.items():
+        IMAGES[f"{h}_{pose}"] = (STYLE + POSE + texte, "1:1")
+        REF_HEROS[f"{h}_{pose}"] = h
+
 REFS = {"fond": ["reference_style.png"], "": ["reference_style.png", "reference_dodu.png"]}
 
 journal = []
@@ -135,6 +155,8 @@ def main():
     for nom in [n for n in IMAGES if n in demandes]:
         consigne, format_ = IMAGES[nom]
         refs = [ICI / r for r in REFS["fond" if nom.startswith(("fond","logo")) else ""]]
+        if nom in REF_HEROS:
+            refs.append(BRUT / f"{REF_HEROS[nom]}.png")
         png = None
         for modele in dispo[:3]:
             for essai in range(2):
