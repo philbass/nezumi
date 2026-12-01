@@ -218,6 +218,7 @@
       await attendre(550, gen);
       etat.roulement = false;
     }
+    if (e.type === "carte") await montrerCarteJouee(e, texte, gen);
     await animer(e, gen);
     rendre();
     if (texte && e.type !== "debut_tour" && e.type !== "manche") toast(texte, estMoi(e.cible) && !humainAgit ? "alerte" : "");
@@ -227,10 +228,24 @@
     if (e.type === "eventail") etat.facesEventail = null;
   }
 
+  async function montrerCarteJouee(e, texte, gen) {
+    const el = document.createElement("div");
+    el.className = "carte-jouee";
+    el.innerHTML = `<div class="cj-qui">${estMoi(e.qui) ? "Tu joues" : etatNom(e.qui) + " joue"}</div>${htmlGrandeCarte(e.carte)}<div class="cj-res">${texte}</div><small>Touche pour continuer</small>`;
+    document.body.appendChild(el);
+    let fini;
+    const touche = new Promise((r) => (fini = r));
+    el.addEventListener("click", () => fini());
+    await Promise.race([attendre(estMoi(e.qui) ? 1800 : 2800, gen), touche]);
+    el.classList.add("sort");
+    await dormir(220);
+    el.remove();
+  }
+
   function duree(e, humain) {
     const base = {
       debut_partie: 900, manche: 0, debut_tour: 700, endormi: 1100, lancer: 1100, relance: 900, don: 650,
-      ombrelle: 1300, refus: 1100, panier_prend: 600, pioche: 600, carte: 1300, grignoter: 900, momo: 1000,
+      ombrelle: 1300, refus: 1100, panier_prend: 600, pioche: 600, carte: 500, grignoter: 900, momo: 1000,
       vol: 1000, eventail: 1000, defausse: 400, fin_tour: 350, victoire: 600, melange: 600,
     }[e.type];
     return humain ? Math.min(base == null ? 300 : base, 450) : base == null ? 400 : base;
@@ -447,12 +462,29 @@
     return `<div class="de f-${face} ${classes || ""}" ${attrs || ""}>${SVG[face]}</div>`;
   }
 
+  // Effet d'une carte en image (pictogramme) et en 2-3 mots, affichés sur chaque carte
+  const D = () => `<i class="p-de">${SVG.de}</i>`, DOS = () => `<i class="p-de">${SVG.dos}</i>`, FRO = () => `<i class="p-de">${SVG.fromage}</i>`;
+  const SOURIS = '<i class="p-souris">🐭</i>', PANIER = '<i class="p-panier">🧺</i>', F = '<i class="p-fl">→</i>';
+  const EFFETS = {
+    onigiri: { picto: () => `${D()}${F}${PANIER}`, court: "tu jettes 1 dé" },
+    bento: { picto: () => `${D()}${D()}${F}${PANIER}`, court: "tu jettes 2 dés" },
+    baluchon: { picto: () => `${D()}${F}${SOURIS}`, court: "tu donnes 1 dé" },
+    petard: { picto: () => `${PANIER}${F}${D()}${SOURIS}`, court: "1 dé pour une souris" },
+    chat: { picto: () => `${PANIER}${F}${D()}<b>tous</b>`, court: "1 dé à chaque adversaire" },
+    sieste: { picto: () => `${SOURIS}<i class="p-fl">💤</i>`, court: "une souris passe son tour" },
+    lanterne: { picto: () => `${SOURIS}${DOS()}${F}<b>toi</b>`, court: "vole 1 carte" },
+    the: { picto: () => `<b>+</b>${DOS()}${DOS()}`, court: "pioche 2 cartes" },
+    eventail: { picto: () => `<i class="p-fl">↻</i>${FRO()}${FRO()}${FRO()}`, court: "relance 3 fromages" },
+    ombrelle: { picto: () => `${D()}<i class="p-fl">↩</i>${SOURIS}`, court: "renvoie un dé reçu" },
+  };
+
   function htmlCarte(id, o) {
     const c = CARTES[id];
     o = o || {};
     return `<button class="carte fam-${c.famille} ${o.jouable ? "jouable" : ""} ${o.conseil ? "conseille" : ""} ${o.petite ? "petite" : ""}" data-act="${o.act || "carte"}" data-i="${o.i != null ? o.i : ""}" data-id="${id}">
       <span class="c-cout">${c.reaction ? "☂" : c.cout}</span>${c.reaction ? "" : `<span class="c-fro">${SVG.fromage}</span>`}
-      <span class="c-ico">${c.icone}</span><span class="c-nom">${c.nom}</span>${o.petite ? "" : `<span class="c-txt">${c.texte}</span>`}</button>`;
+      <span class="c-ico">${c.icone}</span><span class="c-nom">${c.nom}</span>
+      <span class="c-picto">${EFFETS[id].picto()}</span><span class="c-court">${EFFETS[id].court}</span></button>`;
   }
 
   function petitsDes(n) {
@@ -630,9 +662,42 @@
     } else {
       bas = `<p class="raison">Tu pourras la jouer pendant ton tour, avec tes ${ico("fromage")}.</p>`;
     }
-    return `<div class="grande-carte fam-${c.famille}"><span class="c-cout">${c.reaction ? "☂" : c.cout}</span>${c.reaction ? "" : `<span class="c-fro">${SVG.fromage}</span>`}
-      <span class="c-ico">${c.icone}</span><span class="c-nom">${c.nom}</span><span class="c-fam">${FAMILLES[c.famille]}</span><span class="c-txt">${c.texte}</span></div>
+    return `${htmlGrandeCarte(id)}
+      <div class="effet-detail"><b>Ce qui va se passer</b><p>${prevision(id)}</p></div>
       ${bas}<button class="btn secondaire" data-act="fermer">Fermer</button>`;
+  }
+
+  function htmlGrandeCarte(id) {
+    const c = CARTES[id];
+    return `<div class="grande-carte fam-${c.famille}"><span class="c-cout">${c.reaction ? "☂" : c.cout}</span>${c.reaction ? "" : `<span class="c-fro">${SVG.fromage}</span>`}
+      <span class="c-ico">${c.icone}</span><span class="c-nom">${c.nom}</span><span class="c-fam">${FAMILLES[c.famille]}</span>
+      <span class="c-picto">${EFFETS[id].picto()}</span><span class="c-txt">${c.texte}</span></div>`;
+  }
+
+  /** L'effet de la carte, avec les chiffres de la partie en cours. */
+  function prevision(id) {
+    const p = etat.partie, moi = etat.moi;
+    const advs = p ? p.adversaires(moi) : [];
+    const m = advs.length ? Math.min(...advs.map((a) => a.des)) : 0;
+    const meneurs = advs.filter((a) => a.des === m).map((a) => a.nom).join(" ou ");
+    const conseilMeneur = advs.length ? ` La souris la plus près de gagner : <b>${meneurs}</b> (${pluriel(m, "dé")}).` : "";
+    const n = p ? moi.des : 5;
+    switch (id) {
+      case "onigiri": return `Un de tes dés part dans le panier : tu passes de <b>${n} à ${Math.max(0, n - 1)} ${n - 1 > 1 ? "dés" : "dé"}</b>.${n === 1 ? " Plus de dé : tu gagnes !" : ""}`;
+      case "bento": return `Deux de tes dés partent dans le panier : tu passes de <b>${n} à ${Math.max(0, n - 2)} ${n - 2 > 1 ? "dés" : "dé"}</b>.${n <= 2 ? " Plus de dé : tu gagnes !" : ""}`;
+      case "baluchon": return `Tu choisis une souris et tu lui donnes un de tes dés : tu passes de <b>${n} à ${n - 1}</b>, elle en a un de plus. Attention, si elle a une Ombrelle, elle peut te le renvoyer.${conseilMeneur}`;
+      case "petard": return `Tu choisis une souris : elle prend <b>1 dé dans le panier</b> et s'éloigne de la victoire. Toi, tu ne bouges pas.${conseilMeneur}`;
+      case "chat": return `${advs.length ? advs.map((a) => a.nom).join(", ") : "Chaque adversaire"} : chacun prend <b>1 dé dans le panier</b>. La carte la plus chère, mais elle ralentit tout le monde d'un coup.`;
+      case "sieste": return `Tu choisis une souris : à son prochain tour, elle <b>ne lance pas ses dés</b> et ne fait rien.${conseilMeneur}`;
+      case "lanterne": return "Tu choisis une souris et tu lui prends <b>une carte au hasard</b>. Elle va dans ta main.";
+      case "the": return "Tu pioches <b>2 cartes</b>. Utile quand tu n'as rien de bon en main.";
+      case "eventail": {
+        const k = p ? Math.min(3, Math.max(0, p.fromages - 1)) : 3;
+        return `Tu relances <b>${pluriel(k, "fromage")}</b> pas encore dépensés. Selon les nouvelles faces : ${ico("offert")} tu donnes le dé, ${ico("carte")} tu pioches, ${ico("fromage")} tu as encore de quoi payer. Un pari pour tenter des dés offerts.`;
+      }
+      case "ombrelle": return "Elle ne se joue pas pendant ton tour. Quand une souris <b>te donne un dé</b> (dé offert ou Baluchon), le jeu te propose de le lui renvoyer.";
+    }
+    return "";
   }
 
   let joueurVu = null;
@@ -718,7 +783,7 @@
     },
     {
       titre: "Les 10 cartes",
-      corps: () => `<div class="catalogue">${Object.keys(CARTES).map((id) => htmlCarte(id, { act: "rien" })).join("")}</div>`,
+      corps: () => `<p>Touche une carte pendant la partie pour relire son effet.</p><ul class="catalogue">${Object.keys(CARTES).map((id) => `<li>${htmlCarte(id, { act: "rien" })}<span><b>${CARTES[id].nom}</b> · ${CARTES[id].reaction ? "gratuite" : CARTES[id].cout + " " + ico("fromage")}<br>${previsionGenerique(id)}</span></li>`).join("")}</ul>`,
     },
     {
       titre: "Les souris et leurs pouvoirs",
@@ -733,6 +798,12 @@
         <li>Touche une carte ou une souris pour lire ce qu'elle fait.</li></ul>`,
     },
   ];
+
+  function previsionGenerique(id) {
+    const p = etat.partie;
+    etat.partie = null; // explications sans les chiffres d'une partie
+    try { return prevision(id).replace(/ La souris la plus près.*$/, ""); } finally { etat.partie = p; }
+  }
 
   function feuilleRegles() {
     const k = etat.regleIdx;

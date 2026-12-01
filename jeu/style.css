@@ -226,16 +226,40 @@ svg { display: block; width: 100%; height: 100%; }
 .c-ico { font-size: 22px; line-height: 1.05; }
 .c-nom { font-weight: 800; font-size: 11.5px; line-height: 1.1; }
 .c-txt { font-size: 9.5px; line-height: 1.15; opacity: .85; }
+.c-picto { display: flex; align-items: center; justify-content: center; gap: 1px; min-height: 18px; font-size: 11px; font-weight: 800; }
+.c-picto .p-de { display: inline-block; width: 15px; height: 15px; }
+.c-picto .p-souris, .c-picto .p-panier { font-style: normal; font-size: 14px; line-height: 1; }
+.c-picto .p-fl { font-style: normal; font-size: 12px; margin: 0 1px; color: var(--fam); font-weight: 800; }
+.c-court { font-size: 9.5px; line-height: 1.1; font-weight: 800; color: var(--fam); }
 .carte.petite { height: 84px; width: 66px; }
 .carte.petite .c-ico { font-size: 22px; }
 
-.grande-carte { width: 190px; height: 250px; margin: 4px auto 12px; padding: 40px 14px 14px; gap: 6px; }
+.grande-carte { width: 200px; height: auto; min-height: 250px; margin: 4px auto 12px; padding: 40px 14px 14px; gap: 6px; }
 .grande-carte .c-cout { font-size: 34px; left: 12px; top: 8px; }
 .grande-carte .c-fro { width: 28px; height: 28px; left: 36px; top: 10px; }
 .grande-carte .c-ico { font-size: 54px; }
 .grande-carte .c-nom { font-size: 18px; font-family: var(--titre); font-weight: 400; }
 .grande-carte .c-fam { font-size: 11px; font-weight: 800; color: var(--fam); text-transform: uppercase; letter-spacing: .06em; }
 .grande-carte .c-txt { font-size: 14px; }
+.grande-carte .c-picto { min-height: 30px; font-size: 16px; }
+.grande-carte .c-picto .p-de { width: 26px; height: 26px; }
+.grande-carte .c-picto .p-souris, .grande-carte .c-picto .p-panier { font-size: 24px; }
+.grande-carte .c-picto .p-fl { font-size: 20px; }
+.effet-detail { background: rgba(255,255,255,.08); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
+.effet-detail p { margin: 4px 0 0; }
+.effet-detail svg, .catalogue svg { display: inline-block; }
+.carte-jouee {
+  position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: radial-gradient(circle at 50% 45%, rgba(43,47,102,.75), rgba(10,10,30,.88)); padding: 16px; text-align: center;
+  animation: fondu .2s;
+}
+.carte-jouee .grande-carte { animation: pose .45s cubic-bezier(.2,1.4,.4,1); margin: 0; }
+.carte-jouee.sort { opacity: 0; transition: opacity .2s; }
+.cj-qui { font-family: var(--titre); font-size: 20px; color: var(--orange-clair); }
+.cj-res { background: var(--creme); color: var(--brun); border-radius: 14px; padding: 10px 14px; font-weight: 700; max-width: 340px; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.cj-res svg { display: inline-block; }
+.carte-jouee small { opacity: .6; font-size: 12px; }
+@keyframes pose { from { transform: scale(.4) rotate(-14deg) translateY(80px); opacity: 0; } }
 .raison { text-align: center; font-size: 14px; margin: 0 0 10px; opacity: .9; }
 
 /* ------------------------------------------------------------------ feuilles */
@@ -292,7 +316,9 @@ svg { display: block; width: 100%; height: 100%; }
 .puces li.fam-gener b { color: #ff8c84; }
 .puces li.fam-organiser b { color: #8cc0ff; }
 .note { font-size: 13px; opacity: .85; background: rgba(255,255,255,.06); border-radius: 12px; padding: 8px 10px; }
-.catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 10px; justify-items: center; }
+.catalogue { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.catalogue li { display: flex; gap: 12px; align-items: center; font-size: 13.5px; background: rgba(255,255,255,.05); border-radius: 14px; padding: 6px; }
+.catalogue li > span { min-width: 0; }
 .liste-souris { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
 .liste-souris li { display: flex; gap: 10px; align-items: flex-start; }
 .liste-souris img { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff; flex: none; }
@@ -306,8 +332,8 @@ svg { display: block; width: 100%; height: 100%; }
   .adv .tete { width: 42px; height: 42px; }
   .adv { padding: 4px 2px; }
   .main { min-height: 84px; }
-  .carte { width: 70px; height: 78px; padding-top: 19px; }
-  .c-txt { display: none; }
+  .carte { width: 76px; height: 100px; padding-top: 19px; }
+  .c-ico { font-size: 18px; }
   .zone-moi .tete { width: 42px; height: 42px; }
   .moi-compte b { font-size: 26px; }
   .coach { font-size: 12.5px; padding: 6px 8px; }
