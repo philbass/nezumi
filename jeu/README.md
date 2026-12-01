@@ -23,8 +23,16 @@ puis ouvrir http://localhost:8000 (ou l'adresse de l'ordinateur depuis le télé
 ```
 node jeu/tests/simulation.js 2000
 ```
-Durées attendues : environ 8,6 / 8,1 / 7,6 / 6,9 manches à 2 / 3 / 4 / 6 joueurs.
+Durées attendues (règles v1.1 : 7 dés et Omamori) : environ 7,0 / 6,3 / 5,8 / 5,4 manches à 2 / 3 / 4 / 6 joueurs.
 
 ## En ligne
 
 Le workflow `.github/workflows/pages.yml` publie ce dossier sur GitHub Pages à chaque push sur `main`, une fois Pages activé (Settings › Pages › Source : GitHub Actions).
+
+## Écarts avec les règles v1 (à valider par Eric)
+
+Pour que la fin de partie ne tourne plus en rond (essai du 1er décembre) :
+- **Omamori** (×3, gratuite) : s'il ne te reste qu'un dé, jette-le dans le panier, tu gagnes. L'Ombrelle ne peut rien contre elle.
+- **7 dés** au départ au lieu de 5, pour garder une partie d'une durée proche.
+
+En simulation à 4 joueurs, une fois qu'une souris est tombée à 1 dé, il fallait encore 5,2 manches en moyenne pour finir (66 % des fins duraient 4 manches ou plus) ; avec ces deux changements, 1,7 manche (19 %).

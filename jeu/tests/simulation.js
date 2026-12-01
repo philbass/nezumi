@@ -1,5 +1,6 @@
 // Fait jouer des parties entre souris IA avec le moteur JavaScript et compare aux chiffres
-// de outils/simulation.py (durée moyenne ≈ 8,6 / 8,1 / 7,6 / 6,9 manches à 2 / 3 / 4 / 6 joueurs).
+// Règles v1.1 (7 dés, Omamori) : durée moyenne ≈ 7,0 / 6,3 / 5,8 / 5,4 manches à 2 / 3 / 4 / 6 joueurs.
+// (Règles v1 de outils/simulation.py, 5 dés sans Omamori : 8,6 / 8,1 / 7,6 / 6,9.)
 //   node jeu/tests/simulation.js [parties]
 require("../moteur.js");
 require("../ia.js");
@@ -26,7 +27,8 @@ async function campagne(n, parties, graine) {
     // invariants
     for (const j of p.joueurs) if (j.des < 0) throw new Error("dés négatifs");
     const cartes = p.pioche.length + p.defausse.length + p.joueurs.reduce((s, j) => s + j.main.length, 0);
-    if (cartes !== 35) throw new Error("cartes perdues : " + cartes);
+    const attendu = Object.values(globalThis.Nezumi.CARTES).reduce((t, c) => t + c.ex, 0);
+    if (cartes !== attendu) throw new Error("cartes perdues : " + cartes);
   }
   const taux = Object.keys(jou).map((h) => `${h} ${Math.round((100 * vic[h] || 0) / jou[h])}%`).join("  ");
   console.log(`${n} joueurs : ${(total / (parties - nulles)).toFixed(1)} manches en moyenne, nulles ${nulles} | ${taux}`);

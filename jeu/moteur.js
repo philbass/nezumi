@@ -15,10 +15,11 @@
   "use strict";
 
   const REGLES = {
-    desDepart: 5,
+    desDepart: 7, // v1.1 : 7 au lieu de 5, pour compenser l'Omamori qui raccourcit la fin
     mainDepart: 2,
     mainMax: 6,
     grignoter: 3, // fromages pour remettre 1 dé dans le panier, une fois par tour
+    omamoriMax: 1, // l'Omamori ne se joue que si tu as au plus ce nombre de dés
     faces: ["fromage", "fromage", "fromage", "carte", "offert", "offert"],
     taroRefus: 2,
     momoCout: 1,
@@ -36,6 +37,7 @@
     lanterne: { nom: "Lanterne", cout: 1, ex: 3, icone: "🏮", famille: "gener", cible: true, texte: "Vole 1 carte au hasard à une souris." },
     the: { nom: "Thé vert", cout: 1, ex: 3, icone: "🍵", famille: "organiser", texte: "Pioche 2 cartes." },
     eventail: { nom: "Éventail", cout: 1, ex: 3, icone: "🪭", famille: "organiser", texte: "Relance jusqu'à 3 de tes fromages pas encore dépensés." },
+    omamori: { nom: "Omamori", cout: 0, ex: 3, icone: "🧧", famille: "delester", texte: "S'il ne te reste qu'un dé, jette-le dans le panier : tu gagnes." },
     ombrelle: { nom: "Ombrelle", cout: 0, ex: 4, icone: "☂️", famille: "organiser", reaction: true, texte: "Réaction : quand on te donne un dé, renvoie-le." },
   };
 
@@ -319,6 +321,7 @@
       if (c.reaction) return { ok: false, raison: "L'Ombrelle se joue toute seule quand une souris te donne un dé." };
       if (c.cout > this.fromages) return { ok: false, raison: `Il faut ${c.cout} 🧀, tu en as ${this.fromages}.` };
       if (id === "lanterne" && !this.adversaires(j).some((a) => a.main.length)) return { ok: false, raison: "Personne n'a de carte à voler." };
+      if (id === "omamori" && j.des > REGLES.omamoriMax) return { ok: false, raison: `Elle ne marche que quand il te reste ${REGLES.omamoriMax} ${REGLES.omamoriMax > 1 ? "dés" : "dé"} ou moins.` };
       if (id === "eventail" && this.fromages - c.cout < 1) return { ok: false, raison: "Il ne te resterait aucun fromage à relancer." };
       return { ok: true };
     }
@@ -386,7 +389,7 @@
 
     async effet(j, id) {
       const advs = this.adversaires(j);
-      if (id === "onigiri" || id === "bento") {
+      if (id === "onigiri" || id === "bento" || id === "omamori") {
         const n = Math.min(id === "bento" ? 2 : 1, j.des);
         j.des -= n;
         await this.emettre({ type: "carte", qui: j.idx, carte: id, n });

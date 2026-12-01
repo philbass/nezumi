@@ -31,6 +31,7 @@
     const base = {
       bento: j.des >= 2 ? 10 : 6,
       onigiri: 8,
+      omamori: 8.5,
       baluchon: 7,
       sieste: 3 + 3 * urgence,
       chat: 3 + 2 * urgence + p.joueurs.length - 2,

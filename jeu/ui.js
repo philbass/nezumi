@@ -340,7 +340,7 @@
         if (r.type === "carte") {
           const c = CARTES[r.carte];
           const raison = {
-            onigiri: "1 dé de moins pour toi.", bento: "2 dés de moins pour toi !", baluchon: "1 dé de moins pour toi, 1 de plus pour un adversaire.",
+            onigiri: "1 dé de moins pour toi.", omamori: "ton dernier dé part au panier, tu gagnes !", bento: "2 dés de moins pour toi !", baluchon: "1 dé de moins pour toi, 1 de plus pour un adversaire.",
             petard: "le meneur reprend un dé.", chat: "tout le monde reprend un dé, sauf toi.", sieste: "le meneur passe son tour.",
             lanterne: "une carte gratuite pour toi.", the: "2 cartes de plus pour la suite.", eventail: "tu relances tes fromages pour tenter un dé offert.",
           }[r.carte];
@@ -476,6 +476,7 @@
     the: { picto: () => `<b>+</b>${DOS()}${DOS()}`, court: "pioche 2 cartes" },
     eventail: { picto: () => `<i class="p-fl">↻</i>${FRO()}${FRO()}${FRO()}`, court: "relance 3 fromages" },
     ombrelle: { picto: () => `${D()}<i class="p-fl">↩</i>${SOURIS}`, court: "renvoie un dé reçu" },
+    omamori: { picto: () => `<b>1</b>${D()}${F}${PANIER}`, court: "ton dernier dé : tu gagnes" },
   };
 
   function htmlCarte(id, o) {
@@ -700,6 +701,9 @@
         const k = p ? Math.min(3, Math.max(0, p.fromages - 1)) : 3;
         return `Tu relances <b>${pluriel(k, "fromage")}</b> pas encore dépensés. Selon les nouvelles faces : ${ico("offert")} tu donnes le dé, ${ico("carte")} tu pioches, ${ico("fromage")} tu as encore de quoi payer. Un pari pour tenter des dés offerts.`;
       }
+      case "omamori": return p && n > 1
+        ? `Le porte-bonheur de la fin : gratuite, elle ne se joue que quand il ne te reste <b>qu'un seul dé</b>. Tu le jettes au panier et tu gagnes, l'Ombrelle ne peut rien contre elle. Tu as encore ${n} dés : garde-la.`
+        : "Le porte-bonheur de la fin : gratuite, elle ne se joue que quand il ne te reste <b>qu'un seul dé</b>. Tu le jettes au panier et tu gagnes, l'Ombrelle ne peut rien contre elle.";
       case "ombrelle": return "Elle ne se joue pas pendant ton tour. Quand une souris <b>te donne un dé</b> (dé offert ou Baluchon), le jeu te propose de le lui renvoyer.";
     }
     return "";
@@ -758,8 +762,8 @@
   const DIAPOS = [
     {
       titre: "Le but",
-      corps: () => `<div class="illu">${petitsDes(5)}<span class="fleche">→</span><b class="zero">0</b></div>
-        <p>Chaque souris commence avec <b>5 dés</b> et <b>2 cartes</b>.</p>
+      corps: () => `<div class="illu">${petitsDes(REGLES.desDepart)}<span class="fleche">→</span><b class="zero">0</b></div>
+        <p>Chaque souris commence avec <b>${REGLES.desDepart} dés</b> et <b>${REGLES.mainDepart} cartes</b>.</p>
         <p><b>La première souris qui n'a plus aucun dé gagne.</b> Un peu comme vider sa main au Uno, mais avec des dés.</p>`,
     },
     {
@@ -782,13 +786,13 @@
     {
       titre: "Les cartes",
       corps: () => `<p>Trois familles :</p>
-        <ul class="puces"><li class="fam-delester"><b>Se délester</b> : Onigiri, Bentō, Baluchon. Tu te débarrasses de dés.</li>
+        <ul class="puces"><li class="fam-delester"><b>Se délester</b> : Onigiri, Bentō, Baluchon, Omamori. Tu te débarrasses de dés.</li>
         <li class="fam-gener"><b>Gêner</b> : Pétard, L'ombre du chat, Sieste, Lanterne. Tu ralentis la souris en tête.</li>
         <li class="fam-organiser"><b>S'organiser</b> : Thé vert, Éventail, Ombrelle.</li></ul>
         <p><b>L'Ombrelle ☂️</b> est spéciale : quand une souris te donne un dé, tu peux le lui renvoyer, même hors de ton tour. Le jeu te la propose au bon moment.</p>`,
     },
     {
-      titre: "Les 10 cartes",
+      titre: "Les 11 cartes",
       corps: () => `<p>Touche une carte pendant la partie pour relire son effet.</p><ul class="catalogue">${Object.keys(CARTES).map((id) => `<li>${htmlCarte(id, { act: "rien" })}<span><b>${CARTES[id].nom}</b> · ${CARTES[id].reaction ? "gratuite" : CARTES[id].cout + " " + ico("fromage")}<br>${previsionGenerique(id)}</span></li>`).join("")}</ul>`,
     },
     {
