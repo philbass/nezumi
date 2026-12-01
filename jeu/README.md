@@ -10,6 +10,7 @@ Règles : version 1 de [`docs/REGLES.md`](../docs/REGLES.md).
 | `ia.js` | Les souris IA : l'IA de `outils/simulation.py`, colorée par le style de chaque souris. Elle sert aussi au bouton 💡 Conseil. |
 | `ui.js`, `style.css`, `index.html` | L'interface : accueil, choix des souris, table de jeu, « Comment jouer », aides. |
 | `img/` | Images allégées tirées de `art/` par `outils/preparer_images_jeu.py`. |
+| `img/poses/` | Les 5 poses de chaque souris (réfléchit, contente, aïe, victoire, défaite), tirées de `art/<héros>_<pose>.webp` par `outils/preparer_images_jeu.py poses`. En jeu, chaque souris prend la pose qui va avec ce qui lui arrive, avec un petit mouvement et une bulle (`reactionsEvenement` dans `ui.js`). |
 | `img/partage.jpg` | Image d'aperçu quand on partage le lien (1200×630), faite par `node outils/partage/generer.js` à partir de `outils/partage/apercu.html`. Les balises `og:` et `twitter:` sont dans `index.html`. |
 | `tests/simulation.js` | Fait jouer des milliers de parties IA contre IA et vérifie qu'on retrouve les durées de la simulation Python. |
 | `tests/reseau.js` | Fait jouer des parties multijoueur complètes (hôte, 2 invités, IA) sur un faux réseau avec coupures. |

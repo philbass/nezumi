@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Prépare les images du prototype (jeu/img/) à partir de art/ : portraits carrés, fonds allégés, logo détouré.
 
-    python3 outils/preparer_images_jeu.py
+    python3 outils/preparer_images_jeu.py          (tout)
+    python3 outils/preparer_images_jeu.py poses    (seulement les poses des souris, jeu/img/poses/)
 """
 from pathlib import Path
+import sys
 from PIL import Image, ImageDraw, ImageFilter
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -12,6 +14,25 @@ ART, SORTIE = RACINE / "art", RACINE / "jeu" / "img"
 HEROS = {"kiko_ninja": .33, "taro_sumo": .32, "yuzu_cheffe": .32, "bo_vagabond": .41, "goda_sage": .35, "momo_the": .34}
 
 SORTIE.mkdir(parents=True, exist_ok=True)
+
+# poses des souris (art/<héros>_<pose>.webp, carrées) : portrait rond centré sur le haut du corps
+POSES = ["reflechit", "content", "aie", "victoire", "defaite"]
+(SORTIE / "poses").mkdir(exist_ok=True)
+for h in HEROS:
+    for pose in POSES:
+        src = ART / f"{h}_{pose}.webp"
+        if not src.exists():
+            print("pose manquante :", src.name)
+            continue
+        im = Image.open(src).convert("RGB")
+        w = im.width
+        cote = int(w * 0.78)
+        x0 = (w - cote) // 2
+        im.crop((x0, 0, x0 + cote, cote)).resize((256, 256), Image.LANCZOS).save(SORTIE / "poses" / f"{h}_{pose}.webp", quality=80)
+if sys.argv[1:] == ["poses"]:
+    print("ok", sorted(q.name for q in (SORTIE / "poses").iterdir()))
+    raise SystemExit
+
 for h, cy in HEROS.items():
     im = Image.open(ART / f"{h}.webp").convert("RGB")
     w, hh = im.size
