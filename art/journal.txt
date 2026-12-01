@@ -117,3 +117,6 @@ Modèles d'images disponibles : ['gemini-3-pro-image', 'gemini-3-pro-image-previ
 ✓ momo_the_aie (gemini-3-pro-image)
   → momo_the_aie.webp (1024, 1024)
 
+2026-12-01 18:22:12
+Modèles d'images disponibles : ['gemini-3-pro-image', 'gemini-3-pro-image-preview', 'gemini-2.5-flash-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-3.1-flash-image-preview']
+
