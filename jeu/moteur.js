@@ -26,19 +26,20 @@
     yuzuSeuil: 5, // v1.1 : 5 fromages (v1 : 3)
   };
 
+  // nom : nom affiché en gros (dit ce que fait la carte) ; jp, kana : nom japonais, sur l'illustration
   // famille : delester | gener | organiser
   const CARTES = {
-    onigiri: { nom: "Onigiri", cout: 2, ex: 8, icone: "🍙", famille: "delester", texte: "Remets 1 de tes dés dans le panier." },
-    bento: { nom: "Bentō", cout: 3, ex: 4, icone: "🍱", famille: "delester", texte: "Remets 2 de tes dés dans le panier." },
-    baluchon: { nom: "Baluchon", cout: 2, ex: 4, icone: "🎒", famille: "delester", cible: true, texte: "Donne 1 de tes dés à la souris de ton choix." },
-    petard: { nom: "Pétard", cout: 2, ex: 3, icone: "🧨", famille: "gener", cible: true, texte: "Une souris prend 1 dé dans le panier." },
-    chat: { nom: "L'ombre du chat", cout: 5, ex: 1, icone: "🐈‍⬛", famille: "gener", texte: "Chaque adversaire prend 1 dé dans le panier." },
-    sieste: { nom: "Sieste", cout: 4, ex: 2, icone: "💤", famille: "gener", cible: true, texte: "Une souris passe son prochain tour." },
-    lanterne: { nom: "Lanterne", cout: 1, ex: 3, icone: "🏮", famille: "gener", cible: true, texte: "Vole 1 carte au hasard à une souris." },
-    the: { nom: "Thé vert", cout: 1, ex: 3, icone: "🍵", famille: "organiser", texte: "Pioche 2 cartes." },
-    eventail: { nom: "Éventail", cout: 1, ex: 3, icone: "🪭", famille: "organiser", texte: "Relance jusqu'à 3 de tes fromages pas encore dépensés." },
-    omamori: { nom: "Omamori", cout: 0, ex: 3, icone: "🧧", famille: "delester", texte: "S'il ne te reste qu'un dé, jette-le dans le panier : tu gagnes. Elle ne peut pas être volée." },
-    ombrelle: { nom: "Ombrelle", cout: 0, ex: 4, icone: "☂️", famille: "organiser", reaction: true, texte: "Réaction : quand on te donne un dé, renvoie-le." },
+    onigiri: { nom: "Croque-dé", jp: "Onigiri", kana: "おにぎり", cout: 2, ex: 8, icone: "🍙", famille: "delester", texte: "Remets 1 de tes dés dans le panier." },
+    bento: { nom: "Double croque", jp: "Bentō", kana: "べんとう", cout: 3, ex: 4, icone: "🍱", famille: "delester", texte: "Remets 2 de tes dés dans le panier." },
+    baluchon: { nom: "Refile-dé", jp: "Furoshiki", kana: "ふろしき", cout: 2, ex: 4, icone: "🎒", famille: "delester", cible: true, texte: "Donne 1 de tes dés à la souris de ton choix." },
+    petard: { nom: "Dé en plus", jp: "Hanabi", kana: "はなび", cout: 2, ex: 3, icone: "🧨", famille: "gener", cible: true, texte: "Une souris prend 1 dé dans le panier." },
+    chat: { nom: "Alerte au chat !", jp: "Neko no kage", kana: "ねこのかげ", cout: 5, ex: 1, icone: "🐈‍⬛", famille: "gener", texte: "Chaque adversaire prend 1 dé dans le panier." },
+    sieste: { nom: "Sieste", jp: "Hirune", kana: "ひるね", cout: 4, ex: 2, icone: "💤", famille: "gener", cible: true, texte: "Une souris passe son prochain tour." },
+    lanterne: { nom: "Chapardage", jp: "Chōchin", kana: "ちょうちん", cout: 1, ex: 3, icone: "🏮", famille: "gener", cible: true, texte: "Vole 1 carte au hasard à une souris." },
+    the: { nom: "Double pioche", jp: "Matcha", kana: "まっちゃ", cout: 1, ex: 3, icone: "🍵", famille: "organiser", texte: "Pioche 2 cartes." },
+    eventail: { nom: "Relance", jp: "Sensu", kana: "せんす", cout: 1, ex: 3, icone: "🪭", famille: "organiser", texte: "Relance jusqu'à 3 de tes fromages pas encore dépensés." },
+    omamori: { nom: "Dernier dé", jp: "Omamori", kana: "おまもり", cout: 0, ex: 3, icone: "🧧", famille: "delester", texte: "S'il ne te reste qu'un dé, jette-le dans le panier : tu gagnes. On ne peut pas te la voler." },
+    ombrelle: { nom: "Retour à l'envoyeur", jp: "Wagasa", kana: "わがさ", cout: 0, ex: 4, icone: "☂️", famille: "organiser", reaction: true, texte: "Réaction : quand on te donne un dé, renvoie-le." },
   };
 
   const FAMILLES = {
@@ -49,14 +50,14 @@
 
   const HEROS = {
     kiko: { nom: "Kiko", titre: "la ninja", image: "kiko_ninja", niveau: 3,
-      pouvoir: "Une fois par partie, pendant ton tour, regarde la main d'une souris et prends-y la carte de ton choix (sauf un Omamori).",
+      pouvoir: "Une fois par partie, pendant ton tour, regarde la main d'une souris et prends-y la carte de ton choix (sauf un Dernier dé).",
       style: "Rusée : garde ses attaques pour le meneur." },
     taro: { nom: "Taro", titre: "le sumo", image: "taro_sumo", niveau: 2,
       pouvoir: "Trois fois par partie, refuse un dé : s'il vient d'une souris, il repart chez elle ; s'il vient du panier, il y reste.",
       style: "Prudent : encaisse et avance lentement." },
     yuzu: { nom: "Yuzu", titre: "la cheffe sushi", image: "yuzu_cheffe", niveau: 2,
       pouvoir: "Quand ton lancer donne au moins 5 🧀, pioche 1 carte de plus.",
-      style: "Collectionneuse : aime le Thé vert et les Lanternes." },
+      style: "Collectionneuse : aime la Double pioche et le Chapardage." },
     bo: { nom: "Bō", titre: "le vagabond", image: "bo_vagabond", niveau: 3,
       pouvoir: "Si ton lancer ne donne aucun dé offert, relance un de tes dés.",
       style: "Joueur : prend des risques." },
@@ -324,7 +325,7 @@
     peutJouer(j, id) {
       const c = CARTES[id];
       if (this.actif !== j || this.phase !== "depense") return { ok: false, raison: "Pas maintenant : attends la phase « dépenser » de ton tour." };
-      if (c.reaction) return { ok: false, raison: "L'Ombrelle se joue toute seule quand une souris te donne un dé." };
+      if (c.reaction) return { ok: false, raison: "Le Retour à l'envoyeur se joue tout seul quand une souris te donne un dé." };
       if (c.cout > this.fromages) return { ok: false, raison: `Il faut ${c.cout} 🧀, tu en as ${this.fromages}.` };
       if (id === "lanterne" && !this.adversaires(j).some((a) => this.volables(a).length)) return { ok: false, raison: "Personne n'a de carte à voler." };
       if (id === "omamori" && j.des > REGLES.omamoriMax) return { ok: false, raison: `Elle ne marche que quand il te reste ${REGLES.omamoriMax} ${REGLES.omamoriMax > 1 ? "dés" : "dé"} ou moins.` };

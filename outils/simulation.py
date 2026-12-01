@@ -38,7 +38,7 @@ CARTES = {
     "bento":      (3, 4),   # remets 2 de tes dés dans le panier
     "baluchon":   (2, 4),   # donne 1 de tes dés à un adversaire
     "petard":     (2, 3),   # un adversaire prend 1 dé du panier
-    "chat":       (5, 1),   # l'ombre du chat : chaque adversaire prend 1 dé du panier
+    "chat":       (5, 1),   # Alerte au chat : chaque adversaire prend 1 dé du panier
     "sieste":     (4, 2),   # un adversaire passe son prochain tour
     "lanterne":   (1, 3),   # vole 1 carte au hasard à un adversaire
     "the":        (1, 3),   # pioche 2 cartes
@@ -58,7 +58,7 @@ POUVOIRS = {
     "bo_sans_offert": True,  # Bō ne relance que si son lancer n'a donné aucun dé offert (v1 : toujours)
     "momo_prendre": True,   # Momo prend la carte de la défausse sans en rendre une (v1 : échange)
     "goda_vues": 1,         # Gōda : 1 = regarde la carte du dessus, la garde ou la glisse sous la pioche ; 2+ = en regarde N, en garde 1 (v1 : 2)
-    "omamori_protege": True,  # personne ne peut voler un Omamori (Kiko, Lanterne)         # cartes regardées par Gōda (il en garde 1)        # l'IA de Taro refuse quand il a au plus ce nombre de dés
+    "omamori_protege": True,  # personne ne peut voler un Dernier dé (Kiko, Chapardage)         # cartes regardées par Gōda (il en garde 1)        # l'IA de Taro refuse quand il a au plus ce nombre de dés
 }
 
 HEROS = ["kiko", "taro", "yuzu", "bo", "goda", "momo", "aucun"]
@@ -130,7 +130,7 @@ class Partie:
 
     # ---- dés qui changent de main
     def donner(self, src, cible):
-        """src donne un de ses dés à cible ; cible peut le renvoyer (Ombrelle, Taro)."""
+        """src donne un de ses dés à cible ; cible peut le renvoyer (Retour à l'envoyeur, Taro)."""
         src.des -= 1
         cible.des += 1
         if "ombrelle" in cible.main:

@@ -14,6 +14,7 @@ Porteur du projet : Eric. Il répond en français et préfère le tutoiement. Il
 | Rendu | **3D cinéma façon chibi** : grosse tête, petit corps dodu, costumes très détaillés, matières, lumière de film d'animation, décors riches en profondeur. Pas de vectoriel plat. |
 | Logo | Piste « soleil levant », variante **C1** : oreilles de souris derrière un soleil rouge, nom blanc et indigo (`art/logo_c1.webp`) |
 | Dés | 3 symboles : **fromage** ×3 (paie les cartes), **carte** ×1 (pioche), **dé offert** ×2 (donné à un adversaire) |
+| Cartes | Nom **explicite** en gros (Croque-dé, Dé en plus, Retour à l'envoyeur…), nom **japonais** en petit sur l'illustration (Onigiri, Hanabi, Wagasa…). Liste dans `docs/REGLES.md` § 2 |
 
 La charte graphique complète est dans [`docs/CHARTE.md`](docs/CHARTE.md).
 
@@ -26,7 +27,7 @@ Logo : ne pas utiliser de soleil à rayons (rappel du drapeau impérial japonais
 
 | Fichier | Héros | Pouvoir | Style de jeu de l'IA |
 |---|---|---|---|
-| `kiko_ninja` | Kiko, la ninja | Une fois par partie, prend la carte de son choix chez un adversaire (sauf un Omamori) | Rusée, vise le meneur |
+| `kiko_ninja` | Kiko, la ninja | Une fois par partie, prend la carte de son choix chez un adversaire (sauf un Dernier dé) | Rusée, vise le meneur |
 | `taro_sumo` | Taro, le sumo | Trois fois par partie, refuse un dé (il repart chez celui qui l'a donné, ou reste au panier) | Prudente, encaisse |
 | `yuzu_cheffe` | Yuzu, la cheffe sushi | Pioche +1 carte quand son lancer donne au moins 5 fromages | Collectionneuse de cartes |
 | `bo_vagabond` | Bō, le vagabond | Relance un dé quand son lancer n'a donné aucun dé offert | Joueuse, prend des risques |

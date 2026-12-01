@@ -27,7 +27,7 @@ puis ouvrir http://localhost:8000 (ou l'adresse de l'ordinateur depuis le télé
 node jeu/tests/simulation.js 2000
 node jeu/tests/reseau.js 20
 ```
-Durées attendues (règles v1.1 : 7 dés, Omamori, sans Grignoter) : environ 7,7 / 6,9 / 6,2 / 5,8 manches à 2 / 3 / 4 / 6 joueurs.
+Durées attendues (règles v1.1 : 7 dés, Dernier dé, sans Grignoter) : environ 7,7 / 6,9 / 6,2 / 5,8 manches à 2 / 3 / 4 / 6 joueurs.
 
 ## En ligne
 
@@ -36,10 +36,10 @@ Le workflow `.github/workflows/pages.yml` publie ce dossier sur GitHub Pages à 
 ## Écarts avec les règles v1 (validés par Eric le 1er décembre 2026 : règles v1.1)
 
 Pour que la fin de partie ne tourne plus en rond (essai du 1er décembre) :
-- **Omamori** (×3, gratuite) : s'il ne te reste qu'un dé, jette-le dans le panier, tu gagnes. L'Ombrelle ne peut rien contre elle.
+- **Dernier dé** (×3, gratuit, illustration Omamori) : s'il ne te reste qu'un dé, jette-le dans le panier, tu gagnes. Le Retour à l'envoyeur ne peut rien contre lui.
 - **7 dés** au départ au lieu de 5, pour garder une partie d'une durée proche.
-- **Plus de Grignoter** (idée d'Eric : le Bentō fait déjà mieux pour 3 fromages). Une règle de moins à apprendre ; les parties durent environ une demi-manche de plus.
+- **Plus de Grignoter** (idée d'Eric : le Double croque fait déjà mieux pour 3 fromages). Une règle de moins à apprendre ; les parties durent environ une demi-manche de plus.
 
 En simulation à 4 joueurs, une fois qu'une souris est tombée à 1 dé, il fallait encore 5,2 manches en moyenne pour finir (66 % des fins duraient 4 manches ou plus) ; avec ces deux changements, 1,7 manche (19 %).
 
-Pouvoirs rééquilibrés pour la v1.1 (même jour, voir `docs/REGLES.md` § 7) : l'Omamori ne peut pas être volé, Yuzu pioche à 5 fromages, Bō ne relance que sans dé offert, Taro refuse 3 fois et renvoie le dé à l'expéditeur, Gōda regarde une seule carte, Momo prend la carte de la défausse sans en rendre.
+Pouvoirs rééquilibrés pour la v1.1 (même jour, voir `docs/REGLES.md` § 7) : le Dernier dé ne peut pas être volé, Yuzu pioche à 5 fromages, Bō ne relance que sans dé offert, Taro refuse 3 fois et renvoie le dé à l'expéditeur, Gōda regarde une seule carte, Momo prend la carte de la défausse sans en rendre.
