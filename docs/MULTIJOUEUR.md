@@ -6,7 +6,7 @@ Chacun joue sur son téléphone. Une personne crée un **salon** et partage son 
 
 - **L'hôte fait autorité.** Le téléphone qui crée le salon fait tourner le moteur de règles (`jeu/moteur.js`) et les souris IA. Les pouvoirs et les cartes sont donc exactement ceux du jeu solo.
 - **Les invités** reçoivent chaque événement de la partie avec une photo de la table, rejouent les mêmes animations, et renvoient leurs choix quand c'est à eux.
-- **Minuteur** (règle de `REGLES.md`, réglable dans le salon) : 45 secondes par tour, 15 secondes pour réagir (Ombrelle, refus de Taro). Après, l'IA joue à la place du joueur.
+- **Minuteur** (règle de `REGLES.md`, réglable dans le salon) : 45 secondes par tour, 15 secondes pour réagir (Retour à l'envoyeur, refus de Taro). Après, l'IA joue à la place du joueur.
 - **Coupure** : un joueur qui ne donne plus signe de vie pendant 15 secondes est remplacé par une souris IA, qui lui rend la main dès son retour. Un invité qui recharge sa page ou rouvre l'appli revient dans la partie en cours (bouton « Revenir dans le salon »).
 - **L'hôte doit garder l'appli ouverte** : si son téléphone se met en veille, la partie attend son retour (l'écran reste allumé pendant la partie quand le téléphone le permet).
 - Les messages passent par **Firebase Realtime Database** (Google), sans serveur à maintenir. Seul `jeu/reseau.js` en dépend : le reste du jeu ne connaît pas Firebase.
