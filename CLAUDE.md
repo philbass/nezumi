@@ -55,3 +55,4 @@ La clé Gemini est le secret de dépôt `GEMINI_CLE`. Ne jamais l'écrire dans u
 ## Liens
 
 - Planche d'idées validée : https://claude.ai/artifact/XmBVTMcZaNmX5R5iKvYwGv
+- Planche récapitulative de la charte : https://claude.ai/artifact/Ggmqs6oiDyq2GY6TUktqbJ
