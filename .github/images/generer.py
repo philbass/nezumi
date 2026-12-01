@@ -101,11 +101,11 @@ POSES = {
 # Détails qui doivent rester visibles sur chaque pose (les premiers essais les perdaient parfois)
 GARDER = {
     "kiko_ninja": "Kiko MUST keep her red cloth headband tied on her forehead with its long ribbons, in every pose.",
-    "taro_sumo": "Taro MUST keep the little topknot of fur on top of his head and his braided white and red mawashi belt, in every pose.",
-    "yuzu_cheffe": "Yuzu MUST keep her tall white chef hat on her head and her indigo happi coat with wave patterns, in every pose.",
+    "taro_sumo": "Taro MUST keep his brown fur, the little round topknot (chonmage bun) of fur clearly visible on top of his head between the ears, and his braided white and red mawashi belt, in every pose.",
+    "yuzu_cheffe": "Yuzu MUST keep her tall white chef hat on her head and her indigo happi coat with wave patterns, in every pose. Close framing: head and shoulders fill the frame.",
     "bo_vagabond": "Bō MUST keep his wide straw kasa hat with red cord on his head (face fully visible under it) and his patched cloak, in every pose.",
     "goda_sage": "Sensei Gōda MUST keep his long white beard, bushy white eyebrows and round wooden glasses, in every pose.",
-    "momo_the": "Momo MUST keep her pink flower hairpin and her pastel kimono with cherry blossom pattern, in every pose.",
+    "momo_the": "Momo MUST keep her warm ginger-orange fur (never grey or pink fur), her pink flower hairpin and her pastel kimono with cherry blossom pattern, in every pose.",
 }
 REF_HEROS = {}
 for h in GARDER:
