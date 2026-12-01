@@ -1,0 +1,12 @@
+{
+  "name": "Nezumi",
+  "short_name": "Nezumi",
+  "description": "Jeu de dés et de cartes : débarrasse-toi de tes dés avant les autres souris.",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1c40",
+  "theme_color": "#2b2f66",
+  "icons": [{ "src": "img/icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

@@ -42,6 +42,8 @@ Les pouvoirs sont des propositions à équilibrer quand on écrira les règles.
 - `.github/images/reference_style.png` et `reference_dodu.png` : les deux images de référence d'Eric (style uniquement).
 - `.github/workflows/images.yml` : génère les images manquantes à chaque push qui touche `.github/images/`, ou à la demande (Actions › Images Nezumi › Run workflow, avec une liste de noms pour en refaire certaines).
 - `docs/` : charte graphique et documents de conception.
+- `jeu/` : prototype jouable (web app, solo contre l'IA). `moteur.js` contient les règles sans affichage, `ia.js` les souris IA, `ui.js` l'interface. Voir `jeu/README.md`.
+- `outils/preparer_images_jeu.py` : refait les images allégées de `jeu/img/` à partir de `art/`.
 
 ## Générer ou refaire une image
 
