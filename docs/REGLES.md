@@ -1,12 +1,14 @@
 # Règles de Nezumi
 
-Version 1 (proposition du 1er décembre 2026), équilibrée par simulation : voir [§ 8](#8-équilibrage).
-Les chiffres se règlent dans `outils/simulation.py` ; ce document et le script doivent toujours dire la même chose.
+Version 1.1, validée par Eric le 1er décembre 2026, équilibrée par simulation : voir [§ 8](#8-équilibrage).
+Les chiffres se règlent dans `outils/simulation.py` et dans le prototype (`jeu/moteur.js`) ; ce document et les deux moteurs doivent toujours dire la même chose.
+
+Changements depuis la version 1, après les premières parties sur le prototype : la carte **Omamori** pour finir les parties, **7 dés** au départ au lieu de 5, **plus de Grignoter**, et les six pouvoirs rééquilibrés pour ces nouvelles règles (§ 7).
 
 ## 1. En bref
 
 - **2 à 6 souris** autour d'une table basse. En solo, tu affrontes 1 à 5 souris pilotées par l'IA ; en multijoueur, chacun joue sur son téléphone.
-- Chaque souris commence avec **5 dés** et **2 cartes**.
+- Chaque souris commence avec **7 dés** et **2 cartes**.
 - À ton tour, tu lances tous tes dés : les **fromages** paient des cartes, les **cartes** font piocher, les **dés offerts** partent chez un adversaire.
 - **La première souris qui n'a plus aucun dé gagne.** C'est comme vider sa main au Uno, mais avec des dés : on les donne aux autres ou on les jette dans le panier.
 - Une partie dure **7 à 9 manches** (une manche = chaque souris joue une fois), soit une dizaine de minutes à 4.
@@ -25,9 +27,9 @@ Les chiffres se règlent dans `outils/simulation.py` ; ce document et le script 
 
 ### Le panier
 
-Un panier posé au milieu de la table, plein de dés qui ne sont à personne. Jeter un dé dans le panier (Onigiri, Bentō, Grignoter) le sort du jeu : c'est la meilleure façon de s'en débarrasser. Le Pétard et L'ombre du chat obligent un adversaire à en reprendre. Le panier ne se vide jamais.
+Un panier posé au milieu de la table, plein de dés qui ne sont à personne. Jeter un dé dans le panier (Onigiri, Bentō, Omamori) le sort du jeu : c'est la meilleure façon de s'en débarrasser. Le Pétard et L'ombre du chat obligent un adversaire à en reprendre. Le panier ne se vide jamais.
 
-### La pioche : 35 cartes, 10 sortes
+### La pioche : 38 cartes, 11 sortes
 
 | Carte | Coût | Ex. | Effet |
 |---|---|---|---|
@@ -40,14 +42,15 @@ Un panier posé au milieu de la table, plein de dés qui ne sont à personne. Je
 | **Lanterne** | 1 🧀 | 3 | Vole 1 carte au hasard dans la main d'un adversaire. |
 | **Thé vert** | 1 🧀 | 3 | Pioche 2 cartes. |
 | **Éventail** | 1 🧀 | 3 | Relance jusqu'à 3 de tes fromages pas encore dépensés et applique les nouvelles faces. |
+| **Omamori** | 0 | 3 | S'il ne te reste qu'**un seul dé**, jette-le dans le panier : tu gagnes. L'Ombrelle ne peut rien contre elle, et personne ne peut te la voler. |
 | **Ombrelle** | 0 | 4 | **Réaction**, jouée hors de ton tour : quand un adversaire te donne un dé (dé offert ou Baluchon), renvoie-le-lui. |
 
-Trois familles : se **délester** (Onigiri, Bentō, Baluchon), **gêner** le meneur (Pétard, Ombre du chat, Sieste, Lanterne), **s'organiser** (Thé vert, Éventail, Ombrelle).
+Trois familles : se **délester** (Onigiri, Bentō, Baluchon, Omamori), **gêner** le meneur (Pétard, Ombre du chat, Sieste, Lanterne), **s'organiser** (Thé vert, Éventail, Ombrelle).
 
 ## 3. Mise en place
 
 1. Chaque joueur choisit une souris (deux joueurs ne peuvent pas prendre la même).
-2. Chacun reçoit 5 dés et 2 cartes.
+2. Chacun reçoit 7 dés et 2 cartes.
 3. Le premier joueur est tiré au sort ; on joue ensuite dans le sens des aiguilles d'une montre.
 
 ## 4. Déroulé d'un tour
@@ -55,10 +58,7 @@ Trois familles : se **délester** (Onigiri, Bentō, Baluchon), **gêner** le men
 1. **Lancer.** Lance tous tes dés.
 2. **Dés offerts.** Pour chaque 🎁, donne ce dé à l'adversaire de ton choix (un même adversaire peut en recevoir plusieurs). Il peut le renvoyer avec une Ombrelle.
 3. **Piocher.** Pour chaque 🃏, pioche 1 carte.
-4. **Dépenser les fromages.** Additionne tes 🧀 : c'est ton budget du tour. Dans l'ordre que tu veux :
-   - joue des cartes de ta main en payant leur coût ;
-   - **Grignoter** (une fois par tour) : paie 3 🧀 pour remettre 1 de tes dés dans le panier.
-   Les fromages non dépensés sont perdus.
+4. **Dépenser les fromages.** Additionne tes 🧀 : c'est ton budget du tour. Joue des cartes de ta main en payant leur coût, dans l'ordre que tu veux. Les fromages non dépensés sont perdus.
 5. **Fin du tour.** Si tu as plus de 6 cartes, défausse jusqu'à 6.
 
 Les dés restent chez toi d'un tour à l'autre : seul leur nombre compte.
@@ -74,6 +74,7 @@ Les dés restent chez toi d'un tour à l'autre : seul leur nombre compte.
 - **Ombrelle** : un dé renvoyé peut être renvoyé à son tour par une autre Ombrelle. Elle ne protège pas des dés pris dans le panier (Pétard, Ombre du chat).
 - **Sieste** : la souris endormie ne lance pas ses dés et ne fait rien à son tour, mais peut toujours jouer une Ombrelle.
 - **Bentō** avec un seul dé : tu remets ton dernier dé et tu gagnes.
+- **Omamori** : elle se joue pendant ton tour, comme les autres cartes, et ne coûte rien. Avec 2 dés ou plus, tu ne peux pas la jouer : garde-la. Kiko et la Lanterne ne peuvent pas la voler.
 - **Éventail** : les dés relancés appliquent leur nouvelle face (un 🎁 est donné, un 🃏 fait piocher, un 🧀 s'ajoute au budget).
 
 ## 7. Les six souris
@@ -82,14 +83,21 @@ Chaque souris a un pouvoir. En solo, chaque adversaire IA joue aussi avec un sty
 
 | Souris | Pouvoir | Style de l'IA | Niveau |
 |---|---|---|---|
-| **Kiko**, la ninja | **Une fois par partie**, pendant ton tour, regarde la main d'un adversaire et prends-y la carte de ton choix. | Rusée : garde ses attaques pour le meneur, vole les Ombrelles. | ★★★ |
-| **Taro**, le sumo | **Deux fois par partie**, refuse un dé qu'on te donne ou que tu devrais prendre dans le panier : il retourne dans le panier. | Prudente : garde ses Ombrelles, encaisse, avance lentement. | ★★ |
-| **Yuzu**, la cheffe sushi | Quand ton lancer donne **au moins 3 🧀**, pioche 1 carte de plus. | Collectionneuse : joue Thé vert et Lanterne, garde une main pleine. | ★★ |
-| **Bō**, le vagabond | **Une fois par tour**, après ton lancer, relance un de tes dés. | Joueuse : relance pour chercher le 🎁, prend des risques. | ★★★ |
-| **Sensei Gōda**, le vieux sage | **Une fois par tour**, quand tu pioches grâce à un 🃏, regarde les 2 premières cartes, garde-en une et glisse l'autre sous la pioche. | La plus forte : compte les cartes jouées, joue au meilleur moment. | ★★★★ |
-| **Momo**, la marchande de thé | **Une fois par tour**, paie 1 🧀 pour échanger une carte de ta main avec celle du dessus de la défausse. | Débutante : joue ses cartes dans l'ordre, cible au hasard. Idéale pour apprendre. | ★ |
+| **Kiko**, la ninja | **Une fois par partie**, pendant ton tour, regarde la main d'un adversaire et prends-y la carte de ton choix (sauf un Omamori). | Rusée : garde ses attaques pour le meneur, vole les Ombrelles. | ★★★ |
+| **Taro**, le sumo | **Trois fois par partie**, refuse un dé. Si une souris te le donne, il repart chez elle ; si tu devais le prendre dans le panier, il y reste. | Prudente : garde ses Ombrelles, encaisse, avance lentement. | ★★ |
+| **Yuzu**, la cheffe sushi | Quand ton lancer donne **au moins 5 🧀**, pioche 1 carte de plus. | Collectionneuse : joue Thé vert et Lanterne, garde une main pleine. | ★★ |
+| **Bō**, le vagabond | Si ton lancer ne donne **aucun 🎁**, relance un de tes dés. | Joueuse : relance pour chercher le 🎁, prend des risques. | ★★★ |
+| **Sensei Gōda**, le vieux sage | **Une fois par tour**, quand tu pioches grâce à un 🃏, regarde la carte du dessus : garde-la, ou glisse-la sous la pioche et prends la suivante. | La plus forte : compte les cartes jouées, joue au meilleur moment. | ★★★★ |
+| **Momo**, la marchande de thé | **Une fois par tour**, paie 1 🧀 pour prendre la carte du dessus de la défausse. | Débutante : joue ses cartes dans l'ordre, cible au hasard. Idéale pour apprendre. | ★ |
 
-Les pouvoirs ont été ajustés par la simulation : Taro refuse **deux** fois au lieu d'une (trop faible à deux joueurs), Kiko **choisit** la carte volée (trop faible au hasard), Momo **paie** son échange (trop forte gratuitement, elle récupérait toutes les Ombrelles), Yuzu pioche à partir de **3** fromages et non 2 (trop forte).
+Pourquoi ces pouvoirs (version 1.1). Avec 7 dés et l'Omamori, les pouvoirs de la version 1 ne tenaient plus : à 4 joueurs, Kiko et Yuzu gagnaient 25 à 30 % de parties de trop, Taro et Momo 15 à 30 % de moins que leur part. Les deux moteurs (Python et prototype) donnaient le même verdict.
+
+- **Omamori impossible à voler** (règle générale) : Kiko et la Lanterne prenaient l'Omamori du meneur juste avant qu'il gagne. Kiko garde son vol au choix.
+- **Yuzu** : 5 fromages au lieu de 3, car avec 7 dés elle atteignait 3 fromages presque à chaque tour.
+- **Bō** : il ne relance que si son lancer n'a donné aucun dé offert. Sinon, plus de dés voulait dire plus de relances utiles.
+- **Taro** : 3 refus au lieu de 2, et un dé refusé repart chez celui qui l'a donné, comme une Ombrelle.
+- **Gōda** : il regarde une seule carte au lieu de deux. Avec plus de faces carte, son tri devenait trop fort en partie à plusieurs.
+- **Momo** : elle prend la carte de la défausse au lieu de l'échanger. Avec 7 dés et sans Grignoter, l'échange ne suffisait plus.
 
 ## 8. Équilibrage
 
@@ -101,23 +109,28 @@ python3 outils/simulation.py --parties 20000
 python3 outils/simulation.py --sans-pouvoirs
 ```
 
-Résultats de la version 1 (10 000 parties par ligne) :
+Résultats de la version 1.1 (10 000 parties par ligne) :
 
 | Joueurs | Durée moyenne | 9 parties sur 10 en | Premier joueur | Souris la plus forte | La plus faible |
 |---|---|---|---|---|---|
-| 2 | 8,6 manches | 14 manches | 50 % | Bō 53 % (+6 %) | Kiko 49 % (−2 %) |
-| 3 | 8,1 manches | 13 manches | 33 % | Bō 34 % (+3 %) | Gōda 32 % (−3 %) |
-| 4 | 7,6 manches | 12 manches | 25 % | Yuzu 26 % (+5 %) | Gōda 24 % (−3 %) |
-| 6 | 6,9 manches | 11 manches | 17 % | Yuzu 17 % (+4 %) | Gōda 16 % (−3 %) |
+| 2 | 8,5 manches | 13 manches | 50 % | Momo 55 % (+10 %) | Gōda 47 % (−6 %) |
+| 3 | 7,7 manches | 11 manches | 34 % | Taro 34 % (+3 %) | Momo 32 % (−5 %) |
+| 4 | 7,3 manches | 11 manches | 26 % | Yuzu 26 % (+6 %) | Taro 24 % (−4 %) |
+| 6 | 6,7 manches | 10 manches | 17 % | Yuzu 18 % (+8 %) | Momo 15 % (−8 %) |
 
-En duel contre une souris sans pouvoir, chaque pouvoir gagne entre 51 % (Momo) et 55 % (Bō) des parties : tous aident, aucun n'écrase.
+En duel contre une souris sans pouvoir, chaque pouvoir gagne entre 51 % (Gōda) et 56 % (Momo) des parties : tous aident, aucun n'écrase.
+
+Le moteur du prototype (`node jeu/tests/simulation.js`, IA à styles) donne des chiffres proches : 8,4 / 7,9 / 7,4 / 6,8 manches, et chaque souris entre 15 % et 19 % à 6 joueurs, 23 % et 27 % à 4.
+
+Version 1, pour mémoire : 5 dés, Grignoter, pas d'Omamori ; 8,6 / 8,1 / 7,6 / 6,9 manches. Les fins de partie traînaient : une fois une souris à 1 dé, il fallait encore 5,2 manches en moyenne à 4 joueurs, contre 1,7 avec l'Omamori.
 
 Ce que la simulation a appris :
 
 - La **sixième face** est le réglage qui pèse le plus sur la durée (voir § 2).
-- **Grignoter** évite les tours vides quand on n'a pas la bonne carte. Avec le premier jeu de cartes testé (plus d'attaques), il faisait passer les parties de 15 à 12 manches ; avec le jeu actuel, il gagne encore une demi-manche.
+- **Grignoter** a été retiré (idée d'Eric) : le Bentō fait mieux pour 3 fromages, et c'est une règle de moins à apprendre.
+- **L'Omamori** règle les fins de partie qui tournaient en rond : le meneur à 1 dé recevait sans cesse des dés offerts.
 - Les cartes qui **ajoutent des dés** (Pétard, Ombre du chat) rallongent nettement les parties : 7 exemplaires au départ, 4 aujourd'hui.
-- **L'Ombrelle** est la carte la plus précieuse pour l'IA : elle bloque une victoire. C'est ce qui rendait Momo trop forte quand son échange était gratuit.
+- **L'Ombrelle** est la carte la plus précieuse pour l'IA : elle bloque une victoire. Avec l'Omamori, c'est la carte qu'une IA doit garder le plus précieusement.
 - Pas d'avantage au premier joueur.
 
 Limites : l'IA du script est simple et toujours la même ; de vrais joueurs (et les IA à styles) joueront autrement. C'est un garde-fou pour repérer un pouvoir cassé ou une partie trop longue, pas une preuve. À refaire après les premières parties de test.
@@ -125,7 +138,7 @@ Limites : l'IA du script est simple et toujours la même ; de vrais joueurs (et 
 ## 9. Pour l'application
 
 - **Ombrelle en ligne** : quand tu reçois un dé et que tu as une Ombrelle, une bulle te propose de la jouer pendant 5 secondes, avec une option « toujours renvoyer ».
-- **Minuteur** en multijoueur : 45 secondes par tour, après quoi l'app dépense les fromages à ta place (cartes de délestage d'abord, puis Grignoter).
+- **Minuteur** en multijoueur : 45 secondes par tour, après quoi l'app dépense les fromages à ta place (cartes de délestage d'abord).
 - **Salon** : 2 à 6 joueurs, les places libres peuvent être prises par des souris IA.
 - Aucune information cachée n'est partagée : seuls le nombre de dés et le nombre de cartes de chacun sont visibles.
 
@@ -137,3 +150,4 @@ Validé par Eric le 1er décembre 2026 :
 2. La réserve s'appelle **le panier**.
 3. Les noms des cartes sont gardés tels quels : Onigiri, Bentō, Baluchon, Pétard, L'ombre du chat, Sieste, Lanterne, Thé vert, Éventail, Ombrelle.
 4. L'ombre du chat est gardée : les héros ne sont jamais des chats, mais un chat-menace en ombre chinoise fait partie du jeu.
+5. Règles v1.1 : Omamori, 7 dés, plus de Grignoter, et rééquilibrage des pouvoirs (Eric a laissé le choix des pouvoirs à la simulation).

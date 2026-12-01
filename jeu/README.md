@@ -40,3 +40,5 @@ Pour que la fin de partie ne tourne plus en rond (essai du 1er décembre) :
 - **Plus de Grignoter** (idée d'Eric : le Bentō fait déjà mieux pour 3 fromages). Une règle de moins à apprendre ; les parties durent environ une demi-manche de plus.
 
 En simulation à 4 joueurs, une fois qu'une souris est tombée à 1 dé, il fallait encore 5,2 manches en moyenne pour finir (66 % des fins duraient 4 manches ou plus) ; avec ces deux changements, 1,7 manche (19 %).
+
+Pouvoirs rééquilibrés pour la v1.1 (même jour, voir `docs/REGLES.md` § 7) : l'Omamori ne peut pas être volé, Yuzu pioche à 5 fromages, Bō ne relance que sans dé offert, Taro refuse 3 fois et renvoie le dé à l'expéditeur, Gōda regarde une seule carte, Momo prend la carte de la défausse sans en rendre.

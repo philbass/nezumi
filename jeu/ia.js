@@ -31,7 +31,7 @@
     const base = {
       bento: j.des >= 2 ? 10 : 6,
       onigiri: 8,
-      omamori: 8.5,
+      omamori: j.des <= 1 ? 20 : 12, // à garder pour la fin
       baluchon: 7,
       sieste: 3 + 3 * urgence,
       chat: 3 + 2 * urgence + p.joueurs.length - 2,
@@ -72,14 +72,13 @@
     const s = style(j);
     // pouvoirs d'abord (Kiko, Momo), comme dans la simulation
     if (actions.some((a) => a.type === "kiko")) {
-      const advs = p.adversaires(j).filter((a) => a.main.length);
+      const advs = p.adversaires(j).filter((a) => p.volables(a).length);
       const cible = advs.reduce((x, y) => (y.main.length > x.main.length ? y : x));
       if (cible.main.length >= 3 || (cible.des <= 2 && cible.main.length)) return { type: "kiko" };
     }
     if (actions.some((a) => a.type === "momo")) {
-      const pire = Math.min(...j.main.map((c) => valeur(p, j, c)));
       const dessus = p.defausse[p.defausse.length - 1];
-      if (valeur(p, j, dessus) > pire + 0.5 + 2 * REGLES.momoCout) return { type: "momo" };
+      if (valeur(p, j, dessus) >= 2 + 2 * REGLES.momoCout) return { type: "momo" };
     }
     let cartes = actions.filter((a) => a.type === "carte");
     // Éventail : seulement s'il reste au moins 1 fromage à relancer après l'avoir payé
@@ -109,22 +108,14 @@
         return true;
       case "taro":
         return style(j).prudent ? j.des <= 5 : j.des <= 4;
-      case "goda": {
-        let best = 0;
-        q.cartes.forEach((c, i) => { if (valeur(p, j, c) > valeur(p, j, q.cartes[best])) best = i; });
-        return best;
-      }
+      case "goda":
+        return valeur(p, j, q.cartes[0]) >= 5; // garder la carte, sinon la glisser sous la pioche
       case "action":
         return choisirAction(p, j, q.actions);
       case "kiko": {
         let best = 0;
         q.cartes.forEach((c, i) => { if (valeur(p, j, c) > valeur(p, j, q.cartes[best])) best = i; });
         return best;
-      }
-      case "momo": {
-        let pire = 0;
-        j.main.forEach((c, i) => { if (valeur(p, j, c) < valeur(p, j, j.main[pire])) pire = i; });
-        return pire;
       }
       case "defausse": {
         let pire = 0;

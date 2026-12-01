@@ -56,6 +56,7 @@
         absent: !!j.absent,
         des: j.des,
         main: j.main.slice(),
+        volables: p.volables ? p.volables(j).length : j.main.length,
         refus: j.refus,
         passe: j.passe,
         pouvoirUtilise: j.pouvoirUtilise,
@@ -71,6 +72,8 @@
       miroir.ecouteur = () => Promise.resolve();
       miroir.joues = {};
       miroir.alea = Math.random; // pour l'IA du bouton Conseil (départager des égalités)
+      // les mains des autres sont cachées : on sait seulement combien de leurs cartes peuvent être volées
+      miroir.volables = (j) => (j.id === moiId ? j.main.filter((c) => c !== "omamori") : new Array(j.volables || 0).fill(null));
       miroir.joueurs = inst.joueurs.map((_, i) => ({ idx: i }));
     }
     inst.joueurs.forEach((x, i) => {

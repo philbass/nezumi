@@ -26,14 +26,14 @@ Logo : ne pas utiliser de soleil à rayons (rappel du drapeau impérial japonais
 
 | Fichier | Héros | Pouvoir | Style de jeu de l'IA |
 |---|---|---|---|
-| `kiko_ninja` | Kiko, la ninja | Une fois par partie, prend la carte de son choix chez un adversaire | Rusée, vise le meneur |
-| `taro_sumo` | Taro, le sumo | Deux fois par partie, refuse un dé reçu ou pris dans le panier | Prudente, encaisse |
-| `yuzu_cheffe` | Yuzu, la cheffe sushi | Pioche +1 carte quand son lancer donne au moins 3 fromages | Collectionneuse de cartes |
-| `bo_vagabond` | Bō, le vagabond | Relance un dé par tour | Joueuse, prend des risques |
-| `goda_sage` | Sensei Gōda, le vieux sage | Pioche 2 cartes, en garde 1 (une fois par tour) | La plus forte, calcule tout |
-| `momo_the` | Momo, la marchande de thé | Paie 1 fromage pour échanger une carte avec la défausse (une fois par tour) | Débutante, pour apprendre |
+| `kiko_ninja` | Kiko, la ninja | Une fois par partie, prend la carte de son choix chez un adversaire (sauf un Omamori) | Rusée, vise le meneur |
+| `taro_sumo` | Taro, le sumo | Trois fois par partie, refuse un dé (il repart chez celui qui l'a donné, ou reste au panier) | Prudente, encaisse |
+| `yuzu_cheffe` | Yuzu, la cheffe sushi | Pioche +1 carte quand son lancer donne au moins 5 fromages | Collectionneuse de cartes |
+| `bo_vagabond` | Bō, le vagabond | Relance un dé quand son lancer n'a donné aucun dé offert | Joueuse, prend des risques |
+| `goda_sage` | Sensei Gōda, le vieux sage | Regarde la carte du dessus : la garde ou prend la suivante (une fois par tour) | La plus forte, calcule tout |
+| `momo_the` | Momo, la marchande de thé | Paie 1 fromage pour prendre la carte du dessus de la défausse (une fois par tour) | Débutante, pour apprendre |
 
-Les pouvoirs ont été précisés et équilibrés dans [`docs/REGLES.md`](docs/REGLES.md) (règles v1, simulées par `outils/simulation.py`).
+Les pouvoirs ont été précisés et équilibrés dans [`docs/REGLES.md`](docs/REGLES.md) (règles v1.1, simulées par `outils/simulation.py` et `jeu/tests/simulation.js`).
 
 ## Organisation du dépôt
 

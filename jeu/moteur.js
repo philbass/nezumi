@@ -21,9 +21,9 @@
     grignoter: 0, // fromages pour remettre 1 dé dans le panier, une fois par tour (0 = pas de Grignoter ; v1 : 3)
     omamoriMax: 1, // l'Omamori ne se joue que si tu as au plus ce nombre de dés
     faces: ["fromage", "fromage", "fromage", "carte", "offert", "offert"],
-    taroRefus: 2,
-    momoCout: 1,
-    yuzuSeuil: 3,
+    taroRefus: 3, // v1.1 : 3 refus, le dé refusé repart chez celui qui l'a donné (v1 : 2, au panier)
+    momoCout: 1, // v1.1 : Momo prend la carte du dessus de la défausse sans en rendre (v1 : échange)
+    yuzuSeuil: 5, // v1.1 : 5 fromages (v1 : 3)
   };
 
   // famille : delester | gener | organiser
@@ -37,7 +37,7 @@
     lanterne: { nom: "Lanterne", cout: 1, ex: 3, icone: "🏮", famille: "gener", cible: true, texte: "Vole 1 carte au hasard à une souris." },
     the: { nom: "Thé vert", cout: 1, ex: 3, icone: "🍵", famille: "organiser", texte: "Pioche 2 cartes." },
     eventail: { nom: "Éventail", cout: 1, ex: 3, icone: "🪭", famille: "organiser", texte: "Relance jusqu'à 3 de tes fromages pas encore dépensés." },
-    omamori: { nom: "Omamori", cout: 0, ex: 3, icone: "🧧", famille: "delester", texte: "S'il ne te reste qu'un dé, jette-le dans le panier : tu gagnes." },
+    omamori: { nom: "Omamori", cout: 0, ex: 3, icone: "🧧", famille: "delester", texte: "S'il ne te reste qu'un dé, jette-le dans le panier : tu gagnes. Elle ne peut pas être volée." },
     ombrelle: { nom: "Ombrelle", cout: 0, ex: 4, icone: "☂️", famille: "organiser", reaction: true, texte: "Réaction : quand on te donne un dé, renvoie-le." },
   };
 
@@ -49,22 +49,22 @@
 
   const HEROS = {
     kiko: { nom: "Kiko", titre: "la ninja", image: "kiko_ninja", niveau: 3,
-      pouvoir: "Une fois par partie, pendant ton tour, regarde la main d'une souris et prends-y la carte de ton choix.",
+      pouvoir: "Une fois par partie, pendant ton tour, regarde la main d'une souris et prends-y la carte de ton choix (sauf un Omamori).",
       style: "Rusée : garde ses attaques pour le meneur." },
     taro: { nom: "Taro", titre: "le sumo", image: "taro_sumo", niveau: 2,
-      pouvoir: "Deux fois par partie, refuse un dé qu'on te donne ou que tu dois prendre dans le panier : il retourne au panier.",
+      pouvoir: "Trois fois par partie, refuse un dé : s'il vient d'une souris, il repart chez elle ; s'il vient du panier, il y reste.",
       style: "Prudent : encaisse et avance lentement." },
     yuzu: { nom: "Yuzu", titre: "la cheffe sushi", image: "yuzu_cheffe", niveau: 2,
-      pouvoir: "Quand ton lancer donne au moins 3 🧀, pioche 1 carte de plus.",
+      pouvoir: "Quand ton lancer donne au moins 5 🧀, pioche 1 carte de plus.",
       style: "Collectionneuse : aime le Thé vert et les Lanternes." },
     bo: { nom: "Bō", titre: "le vagabond", image: "bo_vagabond", niveau: 3,
-      pouvoir: "Une fois par tour, après ton lancer, relance un de tes dés.",
+      pouvoir: "Si ton lancer ne donne aucun dé offert, relance un de tes dés.",
       style: "Joueur : prend des risques." },
     goda: { nom: "Sensei Gōda", titre: "le vieux sage", image: "goda_sage", niveau: 4,
-      pouvoir: "Une fois par tour, quand tu pioches grâce à un 🃏, regarde 2 cartes, garde-en une, l'autre va sous la pioche.",
+      pouvoir: "Une fois par tour, quand tu pioches grâce à un 🃏, regarde la carte du dessus : garde-la, ou glisse-la sous la pioche et prends la suivante.",
       style: "La plus forte : calcule tout." },
     momo: { nom: "Momo", titre: "la marchande de thé", image: "momo_the", niveau: 1,
-      pouvoir: "Une fois par tour, paie 1 🧀 pour échanger une carte de ta main avec celle du dessus de la défausse.",
+      pouvoir: "Une fois par tour, paie 1 🧀 pour prendre la carte du dessus de la défausse.",
       style: "Débutante : idéale pour apprendre." },
   };
 
@@ -160,6 +160,9 @@
       return c;
     }
 
+    /** Cartes qu'on peut voler à j (Kiko, Lanterne) : tout sauf l'Omamori. */
+    volables(j) { return j.main.filter((c) => c !== "omamori"); }
+
     defausser(id) {
       this.defausse.push(id);
       this.joues[id] = (this.joues[id] || 0) + 1;
@@ -182,8 +185,9 @@
         return;
       }
       if (await this.taroRefuse(cible, "don")) {
-        cible.des -= 1;
-        await this.emettre({ type: "refus", qui: cible.idx, reste: cible.refus });
+        cible.des -= 1; // le dé repart chez celui qui l'a donné
+        src.des += 1;
+        await this.emettre({ type: "refus", qui: cible.idx, reste: cible.refus, vers: src.idx });
       }
       this.verifier(src);
     }
@@ -244,7 +248,7 @@
       await this.demander(j, { type: "lancer" });
       this.faces = Array.from({ length: j.des }, () => this.face());
       await this.emettre({ type: "lancer", qui: j.idx, faces: this.faces.slice() });
-      if (j.heros === "bo") {
+      if (j.heros === "bo" && !this.faces.includes("offert")) {
         this.phase = "bo";
         const i = await this.demander(j, { type: "bo" });
         if (i != null && i >= 0 && i < this.faces.length) {
@@ -270,13 +274,15 @@
       let n = this.compter("carte");
       if (j.heros === "goda" && n > 0) {
         n -= 1;
-        const vues = [this.tirer(), this.tirer()].filter(Boolean);
-        if (vues.length) {
-          const garde = vues.length === 1 ? 0 : await this.demander(j, { type: "goda", cartes: vues.slice() });
-          j.main.push(vues[garde]);
-          vues.splice(garde, 1);
-          this.pioche.unshift(...vues); // sous la pioche
-          await this.emettre({ type: "pioche", qui: j.idx, n: 1, goda: true });
+        let c = this.tirer();
+        if (c) {
+          const garde = await this.demander(j, { type: "goda", cartes: [c] });
+          if (!garde) {
+            this.pioche.unshift(c); // sous la pioche
+            c = this.tirer();
+          }
+          j.main.push(c);
+          await this.emettre({ type: "pioche", qui: j.idx, n: 1, goda: true, garde: !!garde });
         }
       }
       let tirees = 0;
@@ -320,7 +326,7 @@
       if (this.actif !== j || this.phase !== "depense") return { ok: false, raison: "Pas maintenant : attends la phase « dépenser » de ton tour." };
       if (c.reaction) return { ok: false, raison: "L'Ombrelle se joue toute seule quand une souris te donne un dé." };
       if (c.cout > this.fromages) return { ok: false, raison: `Il faut ${c.cout} 🧀, tu en as ${this.fromages}.` };
-      if (id === "lanterne" && !this.adversaires(j).some((a) => a.main.length)) return { ok: false, raison: "Personne n'a de carte à voler." };
+      if (id === "lanterne" && !this.adversaires(j).some((a) => this.volables(a).length)) return { ok: false, raison: "Personne n'a de carte à voler." };
       if (id === "omamori" && j.des > REGLES.omamoriMax) return { ok: false, raison: `Elle ne marche que quand il te reste ${REGLES.omamoriMax} ${REGLES.omamoriMax > 1 ? "dés" : "dé"} ou moins.` };
       if (id === "eventail" && this.fromages - c.cout < 1) return { ok: false, raison: "Il ne te resterait aucun fromage à relancer." };
       return { ok: true };
@@ -342,11 +348,11 @@
     }
 
     peutMomo(j) {
-      return j.heros === "momo" && !this.momoFait && this.fromages >= REGLES.momoCout && this.defausse.length > 0 && j.main.length > 0 && this.phase === "depense";
+      return j.heros === "momo" && !this.momoFait && this.fromages >= REGLES.momoCout && this.defausse.length > 0 && this.phase === "depense";
     }
 
     peutKiko(j) {
-      return j.heros === "kiko" && !j.pouvoirUtilise && this.adversaires(j).some((a) => a.main.length) && this.phase === "depense";
+      return j.heros === "kiko" && !j.pouvoirUtilise && this.adversaires(j).some((a) => this.volables(a).length) && this.phase === "depense";
     }
 
     async executer(j, a) {
@@ -359,21 +365,19 @@
         this.verifier(j);
       } else if (a.type === "momo") {
         if (!this.peutMomo(j)) return;
-        const i = await this.demander(j, { type: "momo" });
-        if (i == null || !(i >= 0 && i < j.main.length)) return;
         this.momoFait = true;
         this.fromages -= REGLES.momoCout;
         const prise = this.defausse.pop();
-        const donnee = j.main.splice(i, 1, prise)[0];
-        this.defausser(donnee);
-        await this.emettre({ type: "momo", qui: j.idx, prise, donnee });
+        j.main.push(prise);
+        await this.emettre({ type: "momo", qui: j.idx, prise });
       } else if (a.type === "kiko") {
         if (!this.peutKiko(j)) return;
-        const cible = await this.choisirCible(j, "kiko", this.adversaires(j).filter((x) => x.main.length));
-        let i = await this.demander(j, { type: "kiko", cible: cible.idx, cartes: cible.main.slice() });
-        if (!(i >= 0 && i < cible.main.length)) i = 0;
+        const cible = await this.choisirCible(j, "kiko", this.adversaires(j).filter((x) => this.volables(x).length));
+        const cartes = this.volables(cible);
+        let i = await this.demander(j, { type: "kiko", cible: cible.idx, cartes: cartes.slice() });
+        if (!(i >= 0 && i < cartes.length)) i = 0;
         j.pouvoirUtilise = true;
-        const c = cible.main.splice(i, 1)[0];
+        const c = cible.main.splice(cible.main.indexOf(cartes[i]), 1)[0];
         j.main.push(c);
         await this.emettre({ type: "vol", qui: j.idx, cible: cible.idx, carte: c, kiko: true });
       } else if (a.type === "carte") {
@@ -410,8 +414,9 @@
         c.passe = true;
         await this.emettre({ type: "carte", qui: j.idx, carte: id, cible: c.idx });
       } else if (id === "lanterne") {
-        const c = await this.choisirCible(j, id, advs.filter((a) => a.main.length));
-        const x = c.main.splice(this.hasardEntier(c.main.length), 1)[0];
+        const c = await this.choisirCible(j, id, advs.filter((a) => this.volables(a).length));
+        const v = this.volables(c);
+        const x = c.main.splice(c.main.indexOf(v[this.hasardEntier(v.length)]), 1)[0];
         j.main.push(x);
         await this.emettre({ type: "carte", qui: j.idx, carte: id, cible: c.idx });
         await this.emettre({ type: "vol", qui: j.idx, cible: c.idx, carte: x });
