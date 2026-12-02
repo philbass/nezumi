@@ -7,6 +7,7 @@
   const { CARTES, HEROS, FAMILLES, REGLES, Partie } = window.Nezumi;
   const IA = window.NezumiIA;
   const R = window.NezumiReseau;
+  const Son = window.NezumiSons;
   const app = document.getElementById("app");
   const ORDRE_HEROS = ["kiko", "taro", "yuzu", "bo", "goda", "momo"];
 
@@ -28,7 +29,7 @@
   const tete = (h) => `img/${HEROS[h].image}_tete.webp`;
 
   // ------------------------------------------------------------------ état
-  const REGLAGES_DEFAUT = { moi: "yuzu", adv: ["momo", "taro"], aide: true, vitesse: "normal", pseudo: "", id: "", dernierSalon: null };
+  const REGLAGES_DEFAUT = { moi: "yuzu", adv: ["momo", "taro"], aide: true, son: true, vitesse: "normal", pseudo: "", id: "", dernierSalon: null };
   function charger() {
     try {
       const r = JSON.parse(localStorage.getItem("nezumi.reglages") || "null");
@@ -61,6 +62,7 @@
   // Identifiant du joueur dans un salon : un nouveau à chaque salon créé ou rejoint (deux onglets du même
   // navigateur sont donc deux joueurs distincts) ; on ne réutilise l'ancien que pour revenir dans son salon.
   etat.id = R.nouvelId();
+  Son.regler(etat.reglages.son !== false);
 
   const vitesse = () => (etat.reglages.vitesse === "rapide" ? 0.45 : 1);
   const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -244,9 +246,12 @@
       etat.roulement = true;
       if (e.type === "eventail") etat.facesEventail = e.faces;
       rendre();
+      Son.jouer("roule", { n: e.faces.length, dur: 0.55 * vitesse() });
       await attendre(550, gen);
       etat.roulement = false;
+      Son.jouer("poses", { faces: e.faces });
     }
+    sonEvenement(e);
     if (e.type === "carte") await montrerCarteJouee(e, texte, gen);
     reactionsEvenement(e);
     await animer(e, gen);
@@ -259,7 +264,30 @@
     if (e.type === "eventail") etat.facesEventail = null;
   }
 
+  /** Les sons qui ne dépendent pas d'une animation (celles-ci jouent les leurs : vol d'un dé, réaction d'une souris). */
+  function sonEvenement(e) {
+    const p = etat.partie;
+    switch (e.type) {
+      case "debut_partie": Son.jouer("debut"); break;
+      case "debut_tour": Son.jouer("tour", { moi: estMoi(e.qui) }); break;
+      case "melange": Son.jouer("melange"); break;
+      case "relance": Son.jouer("relance"); break;
+      case "ombrelle": Son.jouer("ombrelle"); break;
+      case "refus": Son.jouer("refus"); break;
+      case "momo": Son.jouer("momo"); break;
+      case "vol": Son.jouer("vol"); break;
+      case "pioche": if (e.goda) Son.jouer("goda"); break;
+      case "victoire": {
+        const g = p.joueurs[e.qui];
+        Son.jouer(estMoi(e.qui) ? "victoire" : "defaite");
+        Son.jouer("voix", { heros: g.heros, r: "victoire", decalage: 0.5 });
+        break;
+      }
+    }
+  }
+
   async function montrerCarteJouee(e, texte, gen) {
+    Son.jouer("carte", { id: e.carte });
     const el = document.createElement("div");
     el.className = "carte-jouee";
     el.innerHTML = `<div class="cj-qui">${estMoi(e.qui) ? "Tu joues" : etatNom(e.qui) + " joue"}</div>${htmlGrandeCarte(e.carte)}<div class="cj-res">${texte}</div><small>Touche pour continuer</small>`;
@@ -302,8 +330,10 @@
     const dx = rb.left + rb.width / 2 - (ra.left + ra.width / 2);
     const dy = rb.top + rb.height / 2 - (ra.top + ra.height / 2);
     const ms = 560 * vitesse();
+    const carte = contenu === SVG.dos;
     return new Promise((res) => {
       setTimeout(() => {
+        Son.jouer("envol", { carte });
         const anim = el.animate(
           [
             { transform: "translate(0,0) scale(.6) rotate(0deg)", opacity: 0.2 },
@@ -312,7 +342,7 @@
           ],
           { duration: ms, easing: "ease-in-out" }
         );
-        anim.onfinish = () => { el.remove(); b.classList.add("rebond"); setTimeout(() => b.classList.remove("rebond"), 400); res(); };
+        anim.onfinish = () => { Son.jouer("arrivee", { vers, carte }); el.remove(); b.classList.add("rebond"); setTimeout(() => b.classList.remove("rebond"), 400); res(); };
       }, decalage || 0);
     });
   }
@@ -353,6 +383,10 @@
   function reagir(idx, r) {
     if (idx == null || !etat.partie || !etat.partie.joueurs[idx]) return;
     const debut = Date.now();
+    // plusieurs souris qui réagissent au même instant (Alerte au chat) : leurs cris s'enchaînent au lieu de se couvrir
+    reagir.suite = debut - (reagir.dernier || 0) < 60 ? (reagir.suite || 0) + 1 : 0;
+    reagir.dernier = debut;
+    Son.jouer("voix", { heros: etat.partie.joueurs[idx].heros, r, decalage: reagir.suite * 0.13 });
     etat.reactions[idx] = { r, debut, fin: debut + (DUREES_REACTION[r] || 1500) * Math.max(vitesse(), 0.6) };
     const el = document.querySelector(`[data-joueur="${idx}"] .tete`);
     if (el) el.outerHTML = htmlTete(etat.partie.joueurs[idx]);
@@ -707,6 +741,7 @@
         <span class="manche">Manche ${p.manche || 1}</span>
         <span class="but">But : <b>0</b> ${SVG.de}</span>
         <span class="barre-btns">
+          <button class="rond" data-act="son" aria-label="${etat.reglages.son !== false ? "Couper le son" : "Remettre le son"}">${etat.reglages.son !== false ? "🔊" : "🔇"}</button>
           <button class="rond" data-act="journal" aria-label="Journal">📜</button>
           <button class="rond" data-act="regles" aria-label="Règles">?</button>
           <button class="rond" data-act="menu" aria-label="Menu">⚙</button>
@@ -861,6 +896,7 @@
     return `<h3>Pause</h3><div class="pile-boutons">
       <button class="btn principal" data-act="fermer">Reprendre</button>
       <button class="btn secondaire" data-act="regles">Comment jouer</button>
+      <label class="ligne-option"><span>Sons</span><input type="checkbox" data-act="son" ${etat.reglages.son !== false ? "checked" : ""}></label>
       <label class="ligne-option"><span>Aide et conseils</span><input type="checkbox" data-act="aide" ${etat.reglages.aide ? "checked" : ""}></label>
       <div class="ligne-option"><span>Vitesse des IA</span><span class="segment"><button class="${etat.reglages.vitesse !== "rapide" ? "on" : ""}" data-act="vitesse" data-v="normal">Tranquille</button><button class="${etat.reglages.vitesse === "rapide" ? "on" : ""}" data-act="vitesse" data-v="rapide">Rapide</button></span></div>
       ${etat.multi
@@ -990,6 +1026,12 @@
         break;
       }
       case "aide": r.aide = el.checked; sauver(); break;
+      case "son":
+        r.son = el.type === "checkbox" ? el.checked : r.son === false;
+        Son.regler(r.son);
+        Son.jouer("clic");
+        sauver();
+        break;
       case "vitesse": r.vitesse = el.dataset.v; sauver(); break;
       case "jouer":
       case "recommencer":
