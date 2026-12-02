@@ -9,6 +9,7 @@ Règles : version 1 de [`docs/REGLES.md`](../docs/REGLES.md).
 | `reseau.js`, `config.js`, `vendor/` | Le multijoueur en ligne : salon à code, hôte qui fait tourner le moteur, invités, minuteur, reprise après coupure. Configuration Firebase dans `config.js`. |
 | `ia.js` | Les souris IA : l'IA de `outils/simulation.py`, colorée par le style de chaque souris. Elle sert aussi au bouton 💡 Conseil. |
 | `ui.js`, `style.css`, `index.html` | L'interface : accueil, choix des souris, table de jeu, « Comment jouer », aides. |
+| `sons.js` | Les effets sonores, fabriqués à la volée avec Web Audio (koto, bloc de bois, taiko, clochettes, cris de souris propres à chaque héros) : aucun fichier son. `ui.js` les déclenche au rythme des animations (`sonEvenement`, `voler`, `reagir`). Bouton 🔊 sur la table et case « Sons » dans le menu. |
 | `img/` | Images allégées tirées de `art/` par `outils/preparer_images_jeu.py`. |
 | `img/poses/` | Les 5 poses de chaque souris (réfléchit, contente, aïe, victoire, défaite), tirées de `art/<héros>_<pose>.webp` par `outils/preparer_images_jeu.py poses`. En jeu, chaque souris prend la pose qui va avec ce qui lui arrive, avec un petit mouvement et une bulle (`reactionsEvenement` dans `ui.js`). |
 | `img/partage.jpg` | Image d'aperçu quand on partage le lien (1200×630), faite par `node outils/partage/generer.js` à partir de `outils/partage/apercu.html`. Les balises `og:` et `twitter:` sont dans `index.html`. |
