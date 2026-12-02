@@ -584,7 +584,47 @@
         ${salonARejoindre() ? `<button class="btn turquoise" data-act="revenir">Revenir dans le salon ${salonARejoindre().code}</button>` : ""}
         <button class="btn secondaire" data-act="regles">Comment jouer</button>
       </div>
+      <button class="lien-partage" data-act="partage-appli">${ICONE_PARTAGE} Partager le jeu</button>
     </section>`;
+  }
+
+  // ------------------------------------------------------------------ partager l'appli (accueil)
+  const URL_PUBLIQUE = "https://philbass.github.io/nezumi/";
+  const ICONE_PARTAGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>';
+  let lienCopie = false;
+
+  function feuillePartage() {
+    return `<div class="partage">
+      <h3>Fais découvrir Nezumi</h3>
+      <p class="partage-txt">Fais scanner ce code à un ami : le jeu s'ouvre directement sur son téléphone, sans rien installer.</p>
+      <div class="qr"><img src="img/qr_partage.svg" alt="QR code du lien vers Nezumi"><img class="qr-icone" src="img/icone.png" alt=""></div>
+      <p class="partage-url">${URL_PUBLIQUE.replace("https://", "")}</p>
+      <div class="pile-boutons">
+        ${navigator.share ? `<button class="btn principal" data-act="envoyer-lien">${ICONE_PARTAGE} Envoyer le lien</button>` : ""}
+        <button class="btn ${navigator.share ? "secondaire" : "principal"}" data-act="copier-lien">${lienCopie ? "Lien copié ✓" : "Copier le lien"}</button>
+        <button class="btn secondaire" data-act="fermer">Fermer</button>
+      </div>
+    </div>`;
+  }
+
+  async function envoyerLienAppli() {
+    try {
+      await navigator.share({ title: "Nezumi", text: "Viens jouer à Nezumi, le jeu de dés des souris ! 🐭🎲", url: URL_PUBLIQUE });
+    } catch (e) { /* partage annulé */ }
+  }
+
+  async function copierLienAppli() {
+    try { await navigator.clipboard.writeText(URL_PUBLIQUE); }
+    catch (e) {
+      // vieux navigateurs : sélection d'un champ caché
+      const t = document.createElement("textarea");
+      t.value = URL_PUBLIQUE; t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); } catch (e2) { /* rien */ }
+      t.remove();
+    }
+    lienCopie = true;
+    rendre();
   }
 
   function tuileHeros(h, opts) {
@@ -1008,6 +1048,9 @@
       case "accueil": etat.ecran = "accueil"; etat.feuille = null; break;
       case "preparer": etat.gen++; etat.ecran = "prep"; etat.feuille = null; etat.question = null; break;
       case "regles": etat.regleIdx = 0; etat.feuille = feuilleRegles; break;
+      case "partage-appli": lienCopie = false; etat.feuille = feuillePartage; break;
+      case "envoyer-lien": envoyerLienAppli(); return;
+      case "copier-lien": copierLienAppli(); return;
       case "diapo": etat.regleIdx = Math.max(0, Math.min(DIAPOS.length - 1, etat.regleIdx + Number(el.dataset.d))); break;
       case "fin-regles":
       case "fermer":
