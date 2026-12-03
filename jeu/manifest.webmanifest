@@ -8,5 +8,8 @@
   "orientation": "portrait",
   "background_color": "#1a1c40",
   "theme_color": "#2b2f66",
-  "icons": [{ "src": "img/icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+  "icons": [
+    { "src": "img/icone.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icone_maskable.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
